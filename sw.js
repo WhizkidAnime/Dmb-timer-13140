@@ -1,75 +1,103 @@
 // Офлайн-кэш ДМБ-таймера. При изменении файлов увеличь номер версии.
-const CACHE = 'dmb-v11';
-const CORE = [
-  './',
-  './index.html',
-  './manifest.webmanifest',
-  './apple-touch-icon.png',
-  './icon-192.png',
-  './icon-512.png'
-];
+const CACHE = 'dmb-v12';
+const ROOT = new URL('./', self.location.href).href;
+const INDEX = new URL('index.html', ROOT).href;
+const OPTIONAL = ['manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
+const isAppCache = k => /^dmb-v\d+$/.test(k);
 
 self.addEventListener('install', e => {
-  e.waitUntil(
-    caches.open(CACHE)
-      .then(c => Promise.all(CORE.map(u => c.add(new Request(u, { cache: 'reload' })))))
-      .then(() => self.skipWaiting())
-  );
+  e.waitUntil((async () => {
+    const cache = await caches.open(CACHE);
+    // Только HTML обязателен: в нём находятся все стили и код приложения.
+    const res = await fetch(INDEX, { cache: 'reload' });
+    if (!res.ok) throw new Error('Не удалось сохранить страницу ДМБ');
+    await cache.put(INDEX, res.clone());
+    await cache.put(ROOT, res);
+    // Отсутствие иконки или манифеста не должно отключать офлайн-запуск.
+    await Promise.all(OPTIONAL.map(async file => {
+      try { await cache.add(new Request(new URL(file, ROOT), { cache: 'reload' })); }
+      catch (err) { console.warn('ДМБ: не удалось сохранить', file, err); }
+    }));
+    await self.skipWaiting();
+  })());
 });
 
 self.addEventListener('activate', e => {
-  e.waitUntil(
-    caches.keys()
-      .then(keys => Promise.all(keys.filter(k => /^dmb-v\d+$/.test(k) && k !== CACHE).map(k => caches.delete(k))))
-      .then(() => self.clients.claim())
-  );
+  e.waitUntil((async () => {
+    const current = await caches.open(CACHE);
+    const keys = await caches.keys();
+    // Переносим уже сохранённые шрифты; HTML и свои ресурсы обновляются отдельно.
+    for (const key of keys.filter(k => isAppCache(k) && k !== CACHE)) {
+      try {
+        const old = await caches.open(key);
+        for (const req of await old.keys()) {
+          const host = new URL(req.url).hostname;
+          if (host !== 'fonts.googleapis.com' && host !== 'fonts.gstatic.com') continue;
+          if (await current.match(req)) continue;
+          const res = await old.match(req);
+          if (res) await current.put(req, res);
+        }
+        await caches.delete(key);
+      } catch (err) { console.warn('ДМБ: очистка старого кэша', err); }
+    }
+    await self.clients.claim();
+  })());
 });
 
-// Запись в кэш не должна задерживать или ломать сетевой ответ.
-function remember(key, res) {
-  const copy = res.clone();
-  return caches.open(CACHE).then(c => c.put(key, copy)).catch(() => {});
+async function cachedPage() {
+  const cache = await caches.open(CACHE);
+  return (await cache.match(INDEX)) || (await cache.match(ROOT));
 }
 
-// Продлеваем жизнь Service Worker до завершения фоновой записи в кэш.
-function respondAndCache(e, getResponse) {
-  let pendingWrite;
-  const response = getResponse((key, res) => { pendingWrite = remember(key, res); });
-  e.respondWith(response);
-  e.waitUntil(response.then(() => pendingWrite, () => {}));
+// Запись в кэш не должна ломать сетевой ответ.
+async function remember(key, res) {
+  try { const cache = await caches.open(CACHE); await cache.put(key, res.clone()); }
+  catch (err) { console.warn('ДМБ: ошибка записи в кэш', err); }
+}
+
+async function navigation(req) {
+  let cached;
+  try { cached = await cachedPage(); } catch (err) { console.warn('ДМБ: ошибка чтения кэша', err); }
+  // При явном отсутствии сети не ждём сетевого запроса.
+  if (cached && self.navigator.onLine === false) return cached;
+  // Если сеть недоступна или зависла, отдаём уже сохранённое приложение.
+  const controller = new AbortController();
+  const timer = cached ? setTimeout(() => controller.abort(), 4000) : null;
+  try {
+    const res = await fetch(req.url, { cache: 'no-cache', signal: controller.signal });
+    if (res.ok) await remember(INDEX, res);
+    else if (cached && res.status >= 500) return cached;
+    if (cached && controller.signal.aborted) return cached;
+    return res;
+  } catch (err) {
+    if (cached) return cached;
+    throw err;
+  } finally { if (timer !== null) clearTimeout(timer); }
+}
+
+async function resource(req) {
+  try {
+    const cache = await caches.open(CACHE);
+    const hit = await cache.match(req);
+    if (hit) return hit;
+  } catch (err) { console.warn('ДМБ: ошибка чтения ресурса', err); }
+  const res = await fetch(req);
+  if (res.ok || res.type === 'opaque') await remember(req, res);
+  return res;
 }
 
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
-
-  // Проверка обновлений из приложения: всегда в сеть, мимо кэша
+  // Проверка обновлений из приложения: всегда в сеть, мимо кэша.
   if (url.searchParams.has('_chk')) return;
-
-  // Страница: сначала сеть, без сети — кэш. Ошибки HTTP не затирают офлайн-копию.
-  if (req.mode === 'navigate') {
-    respondAndCache(e, async put => {
-      let res;
-      try {
-        res = await fetch(req.url, { cache: 'no-cache' });
-      } catch (err) {
-        return caches.match('./index.html', { cacheName: CACHE });
-      }
-      if (res.ok) put('./index.html', res);
-      return res;
-    });
+  const own = url.origin === self.location.origin;
+  if (own && (req.mode === 'navigate' || req.destination === 'document')) {
+    e.respondWith(navigation(req));
     return;
   }
-
-  // Шрифты Google и свои файлы: сначала актуальный кэш, потом сеть
-  if (url.origin === location.origin || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    respondAndCache(e, async put => {
-      const hit = await caches.match(req, { cacheName: CACHE });
-      if (hit) return hit;
-      const res = await fetch(req);
-      if (res && (res.ok || res.type === 'opaque')) put(req, res);
-      return res;
-    });
+  if (own || url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
+    e.respondWith(resource(req));
   }
 });

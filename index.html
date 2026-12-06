@@ -819,9 +819,20 @@ runIntro();
 setInterval(tick,1000);
 // Пересчёт после возврата в приложение (iOS замораживает таймеры в фоне)
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();fitHeight();}});
-// Офлайн-режим
+// Офлайн-режим: не ждём загрузки внешних шрифтов и иконок.
 if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){
-  addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+  let swPending=false;
+  async function prepareOffline(){
+    if(swPending||navigator.onLine===false)return;
+    swPending=true;
+    try{
+      const reg=await navigator.serviceWorker.register('sw.js');
+      if(reg.active&&!reg.installing&&!reg.waiting)await reg.update();
+    }catch(err){console.warn('ДМБ: не удалось подготовить офлайн-режим',err);}
+    finally{swPending=false;}
+  }
+  prepareOffline();
+  addEventListener('online',prepareOffline);
 }
 })();
 </script>
