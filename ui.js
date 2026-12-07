@@ -33,7 +33,6 @@ $('main').addEventListener('touchend',e=>{
 function lockBg(on){
   root.classList.toggle('locked',on);
   if(on)app.setAttribute('inert','');else app.removeAttribute('inert');
-  syncThemeColor();
 }
 function openSheet(d){d.classList.remove('closing');lockBg(true);d.showModal();d.querySelector('h3').focus({preventScroll:true});}
 function closeSheet(d){
@@ -57,18 +56,18 @@ document.querySelectorAll('dialog.sheet').forEach(d=>{
 
 /* ---------- Тема ---------- */
 const systemTheme=matchMedia('(prefers-color-scheme: dark)');
-// В установленном PWA iOS системная строка состояния не всегда учитывает ::backdrop.
-// Синхронизируем её цвет, а в светлой теме даём WebKit непрозрачный цвет верхнего края.
+// В светлом установленном PWA iOS верхняя системная полоса остаётся белой.
+// Сглаживаем границу только внутри веб-страницы, не меняя цвет статус-бара.
+const iosStandalone=()=>navigator.standalone===true||(
+  matchMedia('(display-mode: standalone)').matches&&
+  (/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1)));
 function syncThemeColor(){
   const dark=S.theme==='dark'||(!S.theme&&systemTheme.matches);
-  const fix=navigator.standalone===true&&!dark;
-  root.classList.toggle('ios-status-sync',fix);
-  const dim=fix&&root.classList.contains('locked');
-  const light=dim?'#999999':'#ffffff';
+  root.classList.toggle('ios-soft-backdrop',iosStandalone()&&!dark);
   themeMeta.forEach(m=>{
     if(!m.dataset.orig)m.dataset.orig=m.getAttribute('media')||'';
-    if(S.theme){m.removeAttribute('media');m.content=S.theme==='dark'?'#000000':light;}
-    else{m.setAttribute('media',m.dataset.orig);m.content=m.dataset.orig.includes('dark')?'#000000':light;}});
+    if(S.theme){m.removeAttribute('media');m.content=S.theme==='dark'?'#000000':'#ffffff';}
+    else{m.setAttribute('media',m.dataset.orig);m.content=m.dataset.orig.includes('dark')?'#000000':'#ffffff';}});
 }
 function applyTheme(){if(S.theme)root.dataset.theme=S.theme;else delete root.dataset.theme;
   syncThemeColor();
