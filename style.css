@@ -167,7 +167,7 @@ html.locked .panel,html.locked .scroll{overflow:hidden!important}
 html.ios-soft-backdrop dialog::backdrop{
   background:linear-gradient(to bottom,rgba(0,0,0,0) 0px,
     rgba(0,0,0,0) env(safe-area-inset-top,0px),
-    var(--scrim,rgba(0,0,0,.4)) calc(env(safe-area-inset-top,0px) + 64px));
+    var(--scrim,rgba(0,0,0,.4)) calc(env(safe-area-inset-top,0px) + 32px));
 }
 
 /* Карточка прогресса: отдельное окно, изображение создаётся только по запросу. */
