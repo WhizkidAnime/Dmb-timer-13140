@@ -96,10 +96,10 @@ ol.tl{list-style:none;margin:0;padding:0}
 .tl li{border-top:1px solid var(--line)}
 .tl li:last-child{border-bottom:1px solid var(--line)}
 .tl li.in{animation:rise .38s var(--ease) both}
-.tl button.row{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;background:none;border:0;padding:11px 0;cursor:pointer}
-.tl .t{font-weight:500}
-.tl .d{font-size:13px;color:var(--mute);grid-column:1}
-.tl .s{grid-row:1/span 2;grid-column:2;align-self:center;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
+.tl button.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;width:100%;text-align:left;background:none;border:0;padding:11px 0;cursor:pointer}
+.tl .t{font-weight:500;grid-row:1;grid-column:1/-1;overflow-wrap:anywhere}
+.tl .d{font-size:13px;color:var(--mute);grid-row:2;grid-column:1;align-self:baseline}
+.tl .s{grid-row:2;grid-column:2;align-self:baseline;font-size:14px;text-align:right;font-variant-numeric:tabular-nums}
 .tl li.past .t,.tl li.past .s{color:var(--mute)}
 .tl li.next .s{font-weight:600}
 .tl li.flash{animation:flash 1.4s var(--ease)}
@@ -146,9 +146,12 @@ dialog.sheet.closing::backdrop{animation:fadeOut .26s ease-in forwards}
 .sheet .origin{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);line-height:1.55}
 .sheet .olab{font-size:13px;color:var(--mute);margin-bottom:4px}
 .drow{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
-/* В окне дат обе пары кнопок идут друг под другом и имеют одну ширину. */
-#dlgDates .drow{display:grid;grid-template-columns:minmax(0,1fr);gap:10px}
-#dlgDates .drow .btn{display:block;width:100%;height:48px;padding:0 16px;white-space:nowrap}
+/* Даты: две равные кнопки в каждой строке, без пустого места под ошибку. */
+#dlgDates .drow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+#dlgDates .drow .btn{display:block;width:100%;min-width:0;min-height:44px;padding:8px 6px;font-size:clamp(13px,3.8vw,15px);line-height:1.25;text-align:center;overflow-wrap:anywhere}
+#dlgDates .err:empty{display:none}
+#dlgDates .backup{margin-top:16px;padding-top:14px}
+#dlgDates .danger{margin-top:16px}
 .danger{background:none;border:0;padding:0;margin-top:20px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
 .danger.armed{color:var(--fg);font-weight:600}
 .err{font-size:13px;margin-top:10px;min-height:1.2em}
@@ -191,7 +194,6 @@ html.locked,html.locked body{overflow:hidden}
 html.locked .panel,html.locked .scroll{overflow:hidden!important}
 
 /* Праздничные даты: слой существует только во время показа. */
-.celebrate-link{display:block;background:none;border:0;padding:0;margin-top:18px;font-size:14px;color:var(--fg);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 .celebrate-dialog{--fx:#3b82f6;--fx-glow:rgba(59,130,246,.2);position:fixed;inset:0;margin:auto;padding:0;border:0;background:transparent;color:var(--fg);width:min(92vw,410px);max-width:calc(100% - 24px);max-height:calc(100% - 32px);overflow:auto;border-radius:26px;overscroll-behavior:contain}
 .celebrate-dialog::backdrop{background:var(--scrim);animation:celebrateFade .35s ease both}
 .celebrate-card{position:relative;isolation:isolate;overflow:hidden;padding:24px 20px 20px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:26px;box-shadow:0 12px 50px rgba(0,0,0,.2)}
@@ -204,7 +206,7 @@ html.locked .panel,html.locked .scroll{overflow:hidden!important}
 .celebrate-title{font:600 clamp(21px,6vw,27px)/1.22 var(--text);margin:0;outline:none;overflow-wrap:anywhere}
 .celebrate-desc{font-size:15px;line-height:1.45;color:var(--mute);margin:9px 0 0;min-height:1.45em}
 .celebrate-extra{font-size:13px;color:var(--mute);margin:9px 0 0}
-.celebrate-extra[hidden],.celebrate-actions button[hidden]{display:none}
+.celebrate-extra[hidden]{display:none}
 .celebrate-actions{display:flex;gap:8px;margin-top:22px;justify-content:center}
 .celebrate-actions .btn{flex:1;min-width:0;padding:12px 8px}
 /* Месяцы: календарный циферблат из 12 отметок. */
@@ -338,7 +340,6 @@ html.locked .panel,html.locked .scroll{overflow:hidden!important}
     </div>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
   </div>
-  <button type="button" class="celebrate-link" id="celebratePreview">Посмотреть праздничные анимации</button>
   <button class="danger" id="resetAll">Сбросить всё: даты и события</button>
 </dialog>
 
@@ -380,7 +381,7 @@ html.locked .panel,html.locked .scroll{overflow:hidden!important}
   </div>
 </dialog>
 
-<!-- Особая дата (показывается только в день события или в предпросмотре) -->
+<!-- Особая дата (показывается только в день события) -->
 <dialog class="celebrate-dialog" id="dlgCelebrate" aria-labelledby="celebrateTitle" aria-describedby="celebrateDesc">
   <div class="celebrate-card">
     <div class="celebrate-eyebrow" id="celebrateEyebrow"></div>
@@ -390,7 +391,6 @@ html.locked .panel,html.locked .scroll{overflow:hidden!important}
     <p class="celebrate-extra" id="celebrateExtra" hidden></p>
     <div class="celebrate-actions">
       <button type="button" class="btn ghost" id="celebrateClose">Продолжить</button>
-      <button type="button" class="btn" id="celebrateNext" hidden>Следующая</button>
     </div>
   </div>
 </dialog>
@@ -637,9 +637,8 @@ function buildCelebrations(first,last){
   for(const list of plan.values())list.sort((a,b)=>b.priority-a.priority);
   return plan;
 }
-let celebrationPlan=new Map(),celebrationTimer=0,celebrationPreview=false,previewIndex=0;
+let celebrationPlan=new Map(),celebrationTimer=0;
 const celebrationReadyAt=performance.now()+1500;
-const previewEvents=[ceMonth(9),ceMonth(6),ceMonth(1),ceProgress(25),ceProgress(50),ceProgress(75),ceProgress(90),ceRound(100,true),ceRound(50,true),ceRound(20,true),ceSpace(),ceWeek(),ceTraffic(3),ceTraffic(2),ceTraffic(1),ceFinal(),ceNewYear()];
 function fxEl(cls,parent,vars={},text){
   const el=makeEl('span',cls,text);
   for(const [k,v] of Object.entries(vars))el.style.setProperty(k,v);
@@ -674,21 +673,20 @@ function drawCelebration(event){
   }
   number();
 }
-function renderCelebration(events,preview){
+function renderCelebration(events){
   const event=events[0];drawCelebration(event);
-  setText('celebrateEyebrow',preview?'Предпросмотр · '+(previewIndex+1)+' / '+previewEvents.length:'Особая дата · '+fd(new Date()));
+  setText('celebrateEyebrow','Особая дата · '+fd(new Date()));
   setText('celebrateTitle',event.title);setText('celebrateDesc',event.desc);
   const extra=events.slice(1).map(e=>e.title).filter(t=>t!==event.title);
   $('celebrateExtra').hidden=!extra.length;setText('celebrateExtra',extra.length?'Сегодня также: '+extra.join(' · '):'');
-  $('celebrateNext').hidden=!preview;setText('celebrateClose',preview?'Закрыть':'Продолжить');
 }
-function showCelebration(events,preview=false){
+function showCelebration(events){
   const d=$('dlgCelebrate');if(d.open)return false;
-  celebrationPreview=preview;renderCelebration(events,preview);
+  renderCelebration(events);
   try{d.showModal();lockBg(true);$('celebrateTitle').focus({preventScroll:true});}
   catch(e){if(d.open)d.close();lockBg(!!document.querySelector('dialog[open]'));return false;}
-  // Предпросмотр остаётся открытым, автоматическое поздравление исчезает само.
-  if(!preview)celebrationTimer=setTimeout(()=>d.close(),reduced?7000:5500);
+  // Поздравление автоматически закрывается.
+  celebrationTimer=setTimeout(()=>d.close(),reduced?7000:5500);
   return true;
 }
 function checkCelebration(day){
@@ -701,18 +699,13 @@ function checkCelebration(day){
     try{localStorage.setItem(CELEBRATION_KEY,JSON.stringify([...celebrationSeen]));}catch(e){}
   }
 }
-$('celebratePreview').onclick=()=>{previewIndex=0;showCelebration([previewEvents[previewIndex]],true);};
-$('celebrateNext').onclick=()=>{
-  if(!celebrationPreview)return;
-  previewIndex=(previewIndex+1)%previewEvents.length;renderCelebration([previewEvents[previewIndex]],true);
-};
 $('celebrateClose').onclick=()=>$('dlgCelebrate').close();
 $('dlgCelebrate').addEventListener('close',()=>{
-  clearTimeout(celebrationTimer);celebrationTimer=0;celebrationPreview=false;
+  clearTimeout(celebrationTimer);celebrationTimer=0;
   $('celebrateVisual').replaceChildren();lockBg(!!document.querySelector('dialog[open]'));
 });
 document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&$('dlgCelebrate').open&&!celebrationPreview)$('dlgCelebrate').close();
+  if(document.hidden&&$('dlgCelebrate').open)$('dlgCelebrate').close();
 });
 
 /* ---------- Основное ---------- */
@@ -891,7 +884,7 @@ function renderTL(animate,flashId,now=new Date()){
     const b=makeEl('button','row');
     const t=makeEl('div','t',m.t),d=makeEl('div','d',fd(m.date));
     const s=makeEl('div','s',diff<0?'позади':rel(diff));
-    b.append(t,s,d);b.onclick=()=>openEvent(m);
+    b.append(t,d,s);b.onclick=()=>openEvent(m);
     li.appendChild(b);fragment.appendChild(li);
   });
   ol.appendChild(fragment);
