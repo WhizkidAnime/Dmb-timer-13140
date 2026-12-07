@@ -253,22 +253,16 @@ html.locked .panel,html.locked .scroll{overflow:hidden!important}
 .share-icon:active{transform:scale(.92)}
 .share-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #dlgShare{padding-top:18px;max-height:min(88vh,calc(100% - env(safe-area-inset-top,0px) - 12px))}
-.share-themes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;margin:12px 0}
-.share-themes .chip{padding:7px 8px;min-height:36px;font-size:13px}
 .share-stage{position:relative;width:min(100%,300px,38vh);aspect-ratio:4/5;margin:0 auto;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--soft);display:grid;place-items:center}
 .share-stage img{width:100%;height:100%;object-fit:contain;display:block;-webkit-touch-callout:default;-webkit-user-select:auto;user-select:auto}
 .share-stage img[hidden]{display:none}
 .share-placeholder{padding:12px;text-align:center;font-size:13px;color:var(--mute)}
 .share-placeholder[hidden]{display:none}
-.share-caption{text-align:center;font-size:12px;color:var(--mute);margin:8px 0 0}
-#dlgShare .drow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
-#dlgShare .drow .btn{min-width:0;min-height:44px;padding:8px 6px;font-size:clamp(13px,3.8vw,15px);line-height:1.25;overflow-wrap:anywhere}
-#dlgShare .btn:disabled{opacity:.42;cursor:default}
-.share-hint{margin:10px 0 0;font-size:12px;line-height:1.4;color:var(--mute);text-align:center;overflow-wrap:anywhere}
-.share-hint[hidden]{display:none}
-#shareDownload{display:block;margin:10px auto 0}
-#shareDownload[hidden]{display:none}
-@media (max-height:640px){.share-stage{width:min(100%,250px,33vh)}#dlgShare{padding-top:14px}.share-themes{margin:8px 0}.share-caption{margin-top:5px}}
+#dlgShare .share-stage{margin-top:14px}
+#dlgShare .drow{margin-top:16px;display:block}
+#shareSend{display:block;width:100%;min-height:46px;padding:10px 16px;background:#fff;color:#000;border:1px solid var(--line);font-size:15px;line-height:1.25}
+#shareSend:disabled{opacity:.42;cursor:default}
+@media (max-height:640px){.share-stage{width:min(100%,250px,33vh)}#dlgShare{padding-top:14px}#dlgShare .share-stage{margin-top:10px}}
 </style>
 </head>
 <body>
@@ -415,13 +409,9 @@ html.locked .panel,html.locked .scroll{overflow:hidden!important}
     <span class="share-placeholder" id="sharePlaceholder" role="status">Создаю изображение…</span>
     <img id="sharePreview" alt="Карточка прогресса службы" width="1080" height="1350" hidden>
   </div>
-  <p class="share-caption">PNG · 1080 × 1350 · чёрный фон</p>
   <div class="drow">
     <button type="button" class="btn" id="shareSend" disabled>Поделиться</button>
-    <button type="button" class="btn ghost" id="shareSave" disabled>Сохранить</button>
   </div>
-  <p class="share-hint" id="shareHint" role="status"></p>
-  <button type="button" class="danger" id="shareDownload" hidden>Скачать PNG-файл</button>
 </dialog>
 
 <!-- Особая дата (показывается только в день события) -->
@@ -985,9 +975,10 @@ $('resetAll').onclick=()=>{const b=$('resetAll');
 
 /* ---------- Карточка прогресса (PNG, локально, без сервера) ---------- */
 const SHARE_W=1080,SHARE_H=1350;
-const shareThemes=[...$('dlgShare').querySelectorAll('[data-share-theme]')];
-const shareIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1);
-let shareSnapshot=null,shareTheme='dark',shareURL='',shareFile=null,shareName='',shareGeneration=0,sharing=false;
+const shareSystemTheme=matchMedia('(prefers-color-scheme: dark)');
+let shareSnapshot=null,shareTheme=null,shareURL='',shareFile=null,shareName='',shareGeneration=0,sharing=false,shareFallback=false;
+// Ручная тема важнее системной. В режиме «авто» используем текущую тему устройства.
+function currentShareTheme(){return S.theme==='dark'||(S.theme!=='light'&&shareSystemTheme.matches)?'dark':'light';}
 
 function hms(ms){return p2(Math.floor(ms/36e5))+':'+mmss(ms);}
 // Карточка всегда показывает точный остаток в днях и часах, как на главном экране.
@@ -1018,10 +1009,12 @@ function shareRoundRect(ctx,x,y,w,h,r){
   ctx.lineTo(x+q,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-q);
   ctx.lineTo(x,y+q);ctx.quadraticCurveTo(x,y,x+q,y);ctx.closePath();
 }
-function drawShareCard(data){
+function drawShareCard(data,theme){
   const canvas=document.createElement('canvas');canvas.width=SHARE_W;canvas.height=SHARE_H;
   const ctx=canvas.getContext('2d');if(!ctx)throw new Error('Canvas недоступен');
-  const c={bg:'#000000',panel:'#05070a',fg:'#f7f8fb',muted:'#a8afbc',line:'#2a2f38',track:'#070a0f',rim:'#596271',water:['#f8fbff','#dfe8f0','#b8cfde']};
+  const dark=theme==='dark';
+  const c=dark?{bg:'#000000',fg:'#ffffff',muted:'#8c8c8c',line:'#262626',track:'#0a0c0e',rim:'#4b4e53',water:['#f6fcff','#e2f3fb','#b4d0e2','#f2faff']}:
+    {bg:'#ffffff',fg:'#000000',muted:'#707070',line:'#e4e4e4',track:'#e8e9ea',rim:'#c4c6c9',water:['#2d3136','#1b1e22','#0b0c0e','#2a2d31']};
   const css=getComputedStyle(root),display=css.getPropertyValue('--display').trim()||'system-ui,sans-serif',text=css.getPropertyValue('--text').trim()||'system-ui,sans-serif';
   function label(value,x,y,size,color,weight=500,align='left',maxWidth=888,family=text){
     ctx.textAlign=align;ctx.textBaseline='middle';ctx.fillStyle=color;
@@ -1032,7 +1025,7 @@ function drawShareCard(data){
   }
   function rule(y){ctx.strokeStyle=c.line;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(96,y);ctx.lineTo(984,y);ctx.stroke();}
   ctx.fillStyle=c.bg;ctx.fillRect(0,0,SHARE_W,SHARE_H);
-  shareRoundRect(ctx,46,46,988,1258,50);ctx.fillStyle=c.panel;ctx.fill();ctx.strokeStyle=c.line;ctx.lineWidth=2;ctx.stroke();
+  shareRoundRect(ctx,46,46,988,1258,50);ctx.strokeStyle=c.line;ctx.lineWidth=2;ctx.stroke();
   label('ДМБ',96,127,44,c.fg,700,'left',300,display);
   label(data.date,984,127,30,c.muted,500,'right',520);rule(186);
   label(data.headline,540,274,31,c.muted,600,'center');
@@ -1047,7 +1040,7 @@ function drawShareCard(data){
   const fill=(w-6)*data.pct/100;
   if(fill>0){
     const g=ctx.createLinearGradient(x,y,x+fill,y+h);c.water.forEach((v,i)=>g.addColorStop(i/(c.water.length-1),v));ctx.fillStyle=g;ctx.fillRect(x+3,y+3,fill,h-6);
-    if(data.pct<100){ctx.strokeStyle='rgba(255,255,255,.82)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+3+fill,y+3);ctx.lineTo(x+3+fill,y+h-3);ctx.stroke();}
+    if(data.pct<100){ctx.strokeStyle=dark?'rgba(255,255,255,.82)':'rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+3+fill,y+3);ctx.lineTo(x+3+fill,y+h-3);ctx.stroke();}
     const sheen=ctx.createLinearGradient(0,y,0,y+h);sheen.addColorStop(0,'rgba(255,255,255,.26)');sheen.addColorStop(.52,'rgba(255,255,255,0)');sheen.addColorStop(1,'rgba(0,0,0,.10)');ctx.fillStyle=sheen;ctx.fillRect(x+3,y+3,fill,h-6);
   }
   ctx.restore();shareRoundRect(ctx,x,y,w,h,h/2);ctx.strokeStyle=c.rim;ctx.lineWidth=2;ctx.stroke();
@@ -1062,29 +1055,22 @@ function shareCanSend(){
   if(!shareFile||typeof navigator.share!=='function')return false;
   try{return typeof navigator.canShare!=='function'||navigator.canShare({files:[shareFile]});}catch(e){return false;}
 }
-function shareDefaultHint(){
-  if(shareIOS&&shareCanSend())return 'На iPhone: открой системное меню и выбери «Сохранить изображение» или отправь карточку в мессенджер.';
-  if(shareIOS)return 'Чтобы сохранить картинку в Фото, скачай PNG и выбери «Сохранить изображение». Можно также удержать картинку.';
-  return shareCanSend()?'Картинку можно отправить через системное меню или скачать в PNG.':'Если системное меню недоступно, скачай PNG и отправь его как обычное фото.';
-}
 function shareButtons(){
-  const disabled=!shareURL||sharing;$('shareSend').disabled=disabled;$('shareSave').disabled=disabled;
-  $('shareDownload').disabled=disabled;
-  shareThemes.forEach(b=>b.disabled=sharing);
+  $('shareSend').disabled=!shareURL||sharing;
 }
 function clearShareImage(){
   $('sharePreview').hidden=true;$('sharePreview').removeAttribute('src');
   if(shareURL)URL.revokeObjectURL(shareURL);
   shareURL='';shareFile=null;shareName='';shareButtons();
 }
-function renderShare(theme){
+function renderShare(theme=currentShareTheme()){
   if(!shareSnapshot||sharing)return;
-  shareTheme='dark';const generation=++shareGeneration;
-  clearShareImage();$('shareDownload').hidden=true;
-  $('sharePlaceholder').hidden=false;setText('sharePlaceholder','Создаю изображение…');setText('shareHint','');
-  function failed(){if(generation!==shareGeneration)return;setText('sharePlaceholder','Не удалось создать изображение');setText('shareHint','Попробуй выбрать другое оформление или открыть окно заново.');}
+  shareTheme=theme;const generation=++shareGeneration;
+  clearShareImage();
+  $('sharePlaceholder').hidden=false;setText('sharePlaceholder','Создаю изображение…');
+  function failed(){if(generation!==shareGeneration)return;setText('sharePlaceholder','Не удалось создать изображение. Открой окно заново.');}
   try{
-    const canvas=drawShareCard(shareSnapshot);
+    const canvas=drawShareCard(shareSnapshot,theme);
     canvas.toBlob(blob=>{
       canvas.width=0;canvas.height=0;
       if(generation!==shareGeneration||!$('dlgShare').open)return;
@@ -1094,7 +1080,7 @@ function renderShare(theme){
         if(typeof File==='function')shareFile=new File([blob],shareName,{type:'image/png'});
         shareURL=URL.createObjectURL(blob);
         $('sharePreview').src=shareURL;$('sharePreview').hidden=false;$('sharePlaceholder').hidden=true;
-        shareButtons();$('shareDownload').hidden=!(shareIOS&&shareCanSend());setText('shareHint',shareDefaultHint());
+        shareButtons();
       }catch(e){clearShareImage();$('sharePlaceholder').hidden=false;failed();}
     },'image/png');
   }catch(e){failed();}
@@ -1103,30 +1089,34 @@ function downloadShare(){
   if(!shareURL||sharing)return;
   const a=document.createElement('a');a.href=shareURL;a.download=shareName;
   $('dlgShare').appendChild(a);a.click();a.remove();
-  setText('shareHint',shareIOS?'Если PNG открылся в «Файлах», выбери «Поделиться» → «Сохранить изображение».':'PNG передан браузеру для скачивания.');
 }
-async function sendShare(saveOnly){
+function syncShareTheme(){
+  if($('dlgShare').open&&!$('dlgShare').classList.contains('closing')&&shareSnapshot&&!sharing&&shareTheme!==currentShareTheme())renderShare();
+}
+async function sendShare(){
   if(!shareURL||sharing)return;
-  if((saveOnly&&!shareIOS)||!shareCanSend()){
-    if(saveOnly){downloadShare();return;}
-    setText('shareHint','Системное меню недоступно. Нажми «Сохранить» и отправь скачанный PNG.');$('shareDownload').hidden=false;return;
-  }
+  // Если системная тема изменилась в открытом окне, не отправляем устаревшее оформление.
+  if(shareTheme!==currentShareTheme()){renderShare();return;}
+  if(shareFallback||!shareCanSend()){downloadShare();return;}
   sharing=true;shareButtons();
   const generation=shareGeneration;
-  // Файл уже готов: share вызывается непосредственно по нажатию, без ожидания Canvas.
+  // PNG уже готов, вызов системного меню происходит прямо из нажатия кнопки.
   try{await navigator.share({files:[shareFile]});}
-  catch(err){if(generation===shareGeneration&&(!err||err.name!=='AbortError')){setText('shareHint','Не удалось открыть системное меню. Скачай PNG-файл и отправь или сохрани его вручную.');$('shareDownload').hidden=false;}}
-  finally{sharing=false;shareButtons();}
+  catch(err){if(generation===shareGeneration&&(!err||err.name!=='AbortError')){
+    shareFallback=true;
+    alert('Не удалось открыть меню отправки. Нажми «Поделиться» ещё раз, чтобы скачать PNG.');
+  }}
+  finally{sharing=false;shareButtons();syncShareTheme();}
 }
 $('shareBtn').onclick=()=>{
   if(sharing||$('dlgShare').open||document.querySelector('dialog[open]'))return;
   try{shareSnapshot=getShareSnapshot(new Date());}catch(e){toast('Проверь даты службы');return;}
-  openSheet($('dlgShare'));renderShare('dark');
+  shareFallback=false;openSheet($('dlgShare'));renderShare();
 };
-$('shareSend').onclick=()=>sendShare(false);
-$('shareSave').onclick=()=>sendShare(true);
-$('shareDownload').onclick=downloadShare;
-$('dlgShare').addEventListener('close',()=>{shareGeneration++;shareSnapshot=null;clearShareImage();$('shareDownload').hidden=true;});
+$('shareSend').onclick=sendShare;
+if(shareSystemTheme.addEventListener)shareSystemTheme.addEventListener('change',syncShareTheme);
+else if(shareSystemTheme.addListener)shareSystemTheme.addListener(syncShareTheme);
+$('dlgShare').addEventListener('close',()=>{shareGeneration++;shareSnapshot=null;shareTheme=null;shareFallback=false;clearShareImage();});
 
 /* ---------- Резервная копия ---------- */
 $('exportBtn').onclick=async()=>{
