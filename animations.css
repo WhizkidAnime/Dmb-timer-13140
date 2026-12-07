@@ -1,0 +1,64 @@
+@keyframes sheetUp{from{transform:translate3d(0,100%,0)}to{transform:none}}
+@keyframes sheetDown{from{transform:none}to{transform:translate3d(0,100%,0)}}
+@keyframes popIn{from{opacity:0;transform:translate3d(0,18px,0) scale(.96)}to{opacity:1;transform:none}}
+@keyframes popOut{from{opacity:1;transform:none}to{opacity:0;transform:translate3d(0,10px,0) scale(.97)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
+@keyframes rise{from{opacity:0;transform:translate3d(0,10px,0)}to{opacity:1;transform:none}}
+@keyframes flash{0%{background:var(--soft)}100%{background:transparent}}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important}
+}
+/* Праздничные даты: слой существует только во время показа. */
+.celebrate-dialog{--fx:#3b82f6;--fx-glow:rgba(59,130,246,.2);position:fixed;inset:0;margin:auto;padding:0;border:0;background:transparent;color:var(--fg);width:min(92vw,410px);max-width:calc(100% - 24px);max-height:calc(100% - 32px);overflow:auto;border-radius:26px;overscroll-behavior:contain}
+.celebrate-dialog::backdrop{background:var(--scrim);animation:celebrateFade .35s ease both}
+.celebrate-card{position:relative;isolation:isolate;overflow:hidden;padding:24px 20px 20px;text-align:center;background:var(--bg);border:1px solid var(--line);border-radius:26px;box-shadow:0 12px 50px rgba(0,0,0,.2)}
+.celebrate-dialog[open] .celebrate-card{animation:celebrateEnter .48s var(--ease) both}
+.celebrate-eyebrow{font-size:12px;letter-spacing:.11em;text-transform:uppercase;color:var(--mute);font-weight:600;min-height:1.45em}
+.celebrate-visual{position:relative;display:grid;place-items:center;height:176px;margin:6px auto 10px;width:100%;isolation:isolate;overflow:hidden}
+.celebrate-visual::before{content:"";position:absolute;inset:8px 0;background:radial-gradient(ellipse at center,var(--fx-glow),transparent 68%);pointer-events:none;z-index:-1}
+.celebrate-visual .fx-number{font:700 clamp(38px,13vw,60px)/1 var(--display);letter-spacing:-.05em;z-index:2;animation:celebrateNumber .75s var(--ease) both;white-space:nowrap}
+.celebrate-visual .fx-number.small{font-size:clamp(34px,10vw,48px)}
+.celebrate-title{font:600 clamp(21px,6vw,27px)/1.22 var(--text);margin:0;outline:none;overflow-wrap:anywhere}
+.celebrate-desc{font-size:15px;line-height:1.45;color:var(--mute);margin:9px 0 0;min-height:1.45em}
+.celebrate-extra{font-size:13px;color:var(--mute);margin:9px 0 0}
+.celebrate-extra[hidden]{display:none}
+.celebrate-actions{display:flex;gap:8px;margin-top:22px;justify-content:center}
+.celebrate-actions .btn{flex:1;min-width:0;padding:12px 8px}
+/* Месяцы: календарный циферблат из 12 отметок. */
+.fx-calendar{position:absolute;width:154px;height:154px;left:50%;top:50%;transform:translate(-50%,-50%);border:1px solid var(--line);border-radius:50%}
+.fx-calendar span{position:absolute;left:50%;top:50%;width:7px;height:17px;border-radius:6px;background:var(--line);transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-66px);animation:celebrateMark .55s var(--ease) var(--delay) both}
+.fx-calendar span.lit{background:var(--fx);box-shadow:0 0 10px var(--fx-glow)}
+/* Проценты: кольцо заполнения. */
+.fx-ring{position:absolute;width:152px;height:152px;border-radius:50%;background:conic-gradient(var(--fx) var(--arc),var(--line) 0);display:grid;place-items:center;animation:celebrateRing 1.05s var(--ease) both}
+.fx-ring::after{content:"";width:132px;height:132px;border-radius:50%;background:var(--bg)}
+/* Круглые даты: расходящиеся лучи и орбита. */
+.fx-burst{position:absolute;width:146px;height:146px;border:1px solid var(--fx);border-radius:50%;opacity:.6;animation:celebrateRing .9s var(--ease) both}
+.fx-ray{position:absolute;left:50%;top:50%;height:13px;width:3px;border-radius:4px;background:var(--fx);transform:translate(-50%,-50%) rotate(var(--angle)) translateY(-82px);animation:celebrateMark .7s var(--ease) var(--delay) both}
+/* Неделя: семь делений появляются последовательно. */
+.fx-week{position:absolute;display:flex;gap:6px;bottom:15px;left:50%;transform:translateX(-50%)}
+.fx-week span{width:24px;height:8px;border-radius:8px;background:var(--fx);animation:celebrateDot .48s var(--ease) var(--delay) both}
+.celebrate-visual[data-kind="week"] .fx-number{transform:translateY(-13px)}
+/* Космос и Новый год: звёзды / снежинки. */
+.fx-star{position:absolute;left:var(--x);top:var(--y);width:var(--size);height:var(--size);background:var(--fx);border-radius:50%;opacity:.72;animation:celebrateStar 1.15s var(--ease) var(--delay) both}
+.celebrate-visual[data-kind="space"] .fx-star{border-radius:2px;box-shadow:0 0 7px var(--fx)}
+.celebrate-visual[data-kind="snow"] .fx-star{animation:celebrateSnow 2.2s ease-out var(--delay) both}
+/* Светофор: активная лампа плавно загорается, без вспышек. */
+.fx-signal{width:64px;padding:8px 11px;display:grid;gap:6px;background:#202124;border:1px solid #44474b;border-radius:19px;box-shadow:0 8px 22px var(--fx-glow);animation:celebrateNumber .6s var(--ease) both}
+.fx-signal span{width:40px;height:40px;border-radius:50%;background:var(--lamp);opacity:.2;box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+.fx-signal span.active{opacity:1;box-shadow:0 0 18px var(--lamp),0 0 36px var(--fx-glow);animation:celebrateSignal 1.45s ease-out both}
+/* Дембель: конфетти, без постоянного цикла. */
+.fx-confetti{position:absolute;left:var(--x);top:0;width:var(--size);height:calc(var(--size) * 1.8);border-radius:2px;background:var(--particle);animation:celebrateConfetti 2.8s var(--ease) var(--delay) both;pointer-events:none}
+@keyframes celebrateFade{from{opacity:0}to{opacity:1}}
+@keyframes celebrateEnter{from{opacity:0;transform:translateY(14px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes celebrateNumber{from{opacity:0;scale:.76}to{opacity:1;scale:1}}
+@keyframes celebrateMark{from{opacity:0;scale:.45}to{opacity:1;scale:1}}
+@keyframes celebrateRing{from{opacity:0;transform:scale(.7) rotate(-35deg)}to{opacity:1;transform:none}}
+@keyframes celebrateDot{from{opacity:0;transform:translateY(8px) scaleX(.3)}to{opacity:1;transform:none}}
+@keyframes celebrateStar{from{opacity:0;transform:translateY(-16px) scale(.3)}to{opacity:.72;transform:none}}
+@keyframes celebrateSnow{from{opacity:0;transform:translate3d(-9px,-38px,0)}30%{opacity:.8}to{opacity:.72;transform:none}}
+@keyframes celebrateSignal{from{opacity:.25;scale:.86}to{opacity:1;scale:1}}
+@keyframes celebrateConfetti{0%{opacity:0;transform:translate3d(0,-24px,0) rotate(0)}12%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate3d(var(--drift),190px,0) rotate(var(--spin))}}
+@media (max-height:480px){.celebrate-card{padding:14px 14px 12px}.celebrate-visual{height:150px;margin:0 auto 6px}.celebrate-actions{margin-top:12px}}
+@media (prefers-reduced-motion:reduce){.celebrate-dialog,.celebrate-dialog::backdrop,.celebrate-dialog *{animation:none!important;transition:none!important}.fx-confetti{display:none}}

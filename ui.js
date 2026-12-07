@@ -1,0 +1,68 @@
+/* ---------- Анимации ---------- */
+function animIn(el,from,dur){if(reduced||!el.animate)return;
+  el.animate([Object.assign({opacity:0},from),{opacity:1,transform:'translate3d(0,0,0)'}],{duration:dur||380,easing:'cubic-bezier(.2,.8,.2,1)'});}
+function swapHero(){animIn($('big'),{transform:'translate3d(0,14px,0)'});animIn($('cap'),{transform:'translate3d(0,8px,0)'});animIn($('clock'),{transform:'translate3d(0,8px,0)'});}
+
+/* ---------- Вкладки ---------- */
+const TABS=['timer','events'];
+function showTab(t,animate){
+  const prev=S.tab, i=TABS.indexOf(t), dir=Math.sign(i-TABS.indexOf(prev));
+  S.tab=t;save();
+  TABS.forEach(x=>{$('p-'+x).hidden=x!==t;});
+  tabButtons.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
+  $('ind').style.transform='translateX('+(i*100)+'%)';
+  if(t==='timer'){
+    if(start&&end)tick(); // сразу актуализируем таймер после скрытой вкладки
+    requestAnimationFrame(()=>{movePill();fitBig();capLayout();});
+  }
+  if(animate&&dir)animIn($('p-'+t),{transform:'translate3d('+(dir*28)+'px,0,0)'},340);
+}
+tabButtons.forEach(b=>b.onclick=()=>{if(b.dataset.t!==S.tab)showTab(b.dataset.t,true);});
+
+// Свайп между вкладками
+let tx=0,ty=0,tOk=false;
+$('main').addEventListener('touchstart',e=>{
+  const el=e.target;tOk=!el.closest('textarea,input,.chips,.seg');
+  tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
+$('main').addEventListener('touchend',e=>{
+  if(!tOk)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const i=TABS.indexOf(S.tab)+(dx<0?1:-1);if(i>=0&&i<TABS.length)showTab(TABS[i],true);},{passive:true});
+
+/* ---------- Листы ---------- */
+function lockBg(on){
+  root.classList.toggle('locked',on);
+  if(on)app.setAttribute('inert','');else app.removeAttribute('inert');
+}
+function openSheet(d){d.classList.remove('closing');lockBg(true);d.showModal();d.querySelector('h3').focus({preventScroll:true});}
+function closeSheet(d){
+  if(!d.open||d.classList.contains('closing'))return;
+  if(reduced){d.close();return;}
+  d.classList.add('closing');
+  d.addEventListener('animationend',()=>{d.classList.remove('closing');d.close();},{once:true});
+}
+document.querySelectorAll('dialog.sheet').forEach(d=>{
+  d.addEventListener('cancel',e=>{e.preventDefault();closeSheet(d);});
+  d.addEventListener('close',()=>lockBg(!!document.querySelector('dialog[open]')));
+  // жест по затемнённому фону не должен прокручивать страницу под окном
+  d.addEventListener('touchmove',e=>{
+    if(e.target!==d)return;
+    const r=d.getBoundingClientRect(),t=e.touches[0];
+    if(t.clientX<r.left||t.clientX>r.right||t.clientY<r.top||t.clientY>r.bottom)e.preventDefault();
+  },{passive:false});
+  d.addEventListener('click',e=>{if(e.target===d)closeSheet(d);});
+  d.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeSheet(d));
+});
+
+/* ---------- Тема ---------- */
+function applyTheme(){if(S.theme)root.dataset.theme=S.theme;else delete root.dataset.theme;
+  themeMeta.forEach(m=>{
+    if(!m.dataset.orig)m.dataset.orig=m.getAttribute('media')||'';
+    if(S.theme){m.removeAttribute('media');m.content=S.theme==='dark'?'#000000':'#ffffff';}
+    else{m.setAttribute('media',m.dataset.orig);m.content=m.dataset.orig.includes('dark')?'#000000':'#ffffff';}});
+  $('themeBtn').textContent=S.theme==='dark'?'Тёмная':S.theme==='light'?'Светлая':'Тема: авто';}
+
+$('themeBtn').onclick=()=>{S.theme=S.theme===null?'light':S.theme==='light'?'dark':null;save();applyTheme();};
+
+let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400);}
+
