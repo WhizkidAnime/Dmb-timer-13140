@@ -160,6 +160,24 @@ dialog.sheet{overscroll-behavior:contain}
 html.locked,html.locked body{overflow:hidden}
 html.locked .panel,html.locked .scroll{overflow:hidden!important}
 
+/* Светлый standalone iOS: согласуем затемнение с системной строкой состояния.
+   Нативный dialog остаётся в top layer (фокус, доступность и закрытие по фону).
+   Затемнение переносится на приложение, чтобы фон страницы был уже непрозрачно-серым.
+   Это подсказка для WebKit, а не гарантированное API управления статус-баром. */
+html.ios-status-sync{--status-bg:var(--bg);--status-fade:.42s; background-color:var(--status-bg)}
+html.ios-status-sync.locked{--status-bg:#999999}
+html.ios-status-sync body{background-color:var(--status-bg)}
+html.ios-status-sync,html.ios-status-sync body{transition:background-color var(--status-fade) ease}
+html.ios-status-sync .app{background-color:var(--bg)}
+html.ios-status-sync .app::after{content:"";position:absolute;inset:0;z-index:20;background:var(--scrim);opacity:0;pointer-events:none;transition:opacity var(--status-fade) ease}
+html.ios-status-sync.locked .app::after{opacity:1}
+/* Непрозрачная полоса совпадает с фоном и не занимает место в раскладке. */
+html.ios-status-sync body::before{content:"";position:fixed;top:0;left:0;right:0;height:12px;z-index:21;pointer-events:none;background-color:var(--status-bg);transition:background-color var(--status-fade) ease}
+html.ios-status-sync dialog::backdrop{background:transparent}
+html.ios-status-sync.locked:has(dialog.sheet.closing){--status-bg:var(--bg);--status-fade:.26s}
+html.ios-status-sync.locked:has(dialog.sheet.closing) .app::after{opacity:0}
+
+
 /* Карточка прогресса: отдельное окно, изображение создаётся только по запросу. */
 .prog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;min-width:0}
 .prog-head .pct{margin-bottom:0;min-width:0}
