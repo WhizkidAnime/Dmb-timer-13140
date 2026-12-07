@@ -1,5 +1,5 @@
 // Офлайн-кэш ДМБ-таймера. При изменении файлов увеличь номер версии.
-const CACHE = 'dmb-v12';
+const CACHE = 'dmb-v13';
 const ROOT = new URL('./', self.location.href).href;
 const INDEX = new URL('index.html', ROOT).href;
 const OPTIONAL = ['manifest.webmanifest', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png'];
