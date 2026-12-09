@@ -29,19 +29,19 @@ function serviceTime(now){
   const total=totalMs,done=Math.min(Math.max(now-start,0),total);
   return{total,done,left:total-done};
 }
-function heroValues(now,{total,done,left}=serviceTime(now)){
-  const v=S.mode==='left'?left:done,tail=S.mode==='left'?' до дома':' службы позади';
+function heroValues(now,{total,done,left}=serviceTime(now),mode=S.mode){
+  const v=mode==='left'?left:done,tail=mode==='left'?' до дома':' службы позади';
   if(now<start){const n=Math.ceil((start-now)/DAY);return{txt:nf.format(n),cap:pl(n,'день','дня','дней')+' до начала службы',clock:'',num:n};}
-  if(left<=0&&S.mode==='left')return{txt:'0',cap:'Служба окончена. Ты дома',clock:'',num:0};
+  if(left<=0&&mode==='left')return{txt:'0',cap:'Служба окончена. Ты дома',clock:'',num:0};
   if(S.unit==='days'){const n=Math.floor(v/DAY),r=v-n*DAY;
     return{txt:nf.format(n),num:n,cap:pl(n,'день','дня','дней')+tail,clock:'и '+p2(Math.floor(r/36e5))+':'+mmss(r)};}
   if(S.unit==='weeks'){const n=v/(7*DAY),w=Math.floor(n),d=Math.floor((v-w*7*DAY)/DAY);
     return{txt:n.toFixed(1).replace('.',','),cap:'недели'+tail,clock:w+' нед. '+d+' дн.'};}
-  if(S.unit==='months'){const r=S.mode==='left'?monthsBetween(now,end):monthsBetween(start,now);
+  if(S.unit==='months'){const r=mode==='left'?monthsBetween(now,end):monthsBetween(start,now);
     return{txt:r.frac.toFixed(1).replace('.',','),cap:'месяца'+tail,clock:r.whole+' мес. '+r.days+' дн.'};}
   if(S.unit==='hours'){const n=Math.floor(v/36e5);
     return{txt:nf.format(n),cap:pl(n,'час','часа','часов')+tail,clock:'и '+mmss(v)};}
-  return{txt:(v/total*100).toFixed(1).replace('.',',')+'%',cap:S.mode==='left'?'службы осталось':'службы позади',clock:''};
+  return{txt:(v/total*100).toFixed(1).replace('.',',')+'%',cap:mode==='left'?'службы осталось':'службы позади',clock:''};
 }
 // Проверяем реальную ширину надписи (включая %, пробелы и загруженный шрифт).
 // Расчёт только по числу символов недостаточно точен на разных iPhone.

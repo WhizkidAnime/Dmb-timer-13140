@@ -5,26 +5,23 @@ let shareSnapshot=null,shareTheme=null,shareURL='',shareFile=null,shareName='',s
 // Ручная тема важнее системной. В режиме «авто» используем текущую тему устройства.
 function currentShareTheme(){return S.theme==='dark'||(S.theme!=='light'&&shareSystemTheme.matches)?'dark':'light';}
 
-function hms(ms){return p2(Math.floor(ms/36e5))+':'+mmss(ms);}
-// Карточка всегда показывает точный остаток в днях и часах, как на главном экране.
+// Карточка показывает остаток в выбранных единицах по общему расчёту таймера.
 function getShareSnapshot(now){
-  const {total,done,left}=serviceTime(now);
+  const timing=serviceTime(now),{total,done,left}=timing;
   if(!Number.isFinite(total)||total<=0)throw new Error('Некорректные даты службы');
   const before=now<start,finished=left<=0;
-  const activeLeft=before?Math.max(start-now,0):Math.max(left,0);
-  const daysWhole=Math.floor(activeLeft/DAY);
-  const rest=activeLeft-daysWhole*DAY;
+  const hero=heroValues(now,timing,'left');
   const pct=clamp(done/total*100,0,100);
   return {
-    daysWhole,
-    clock:finished?'00:00:00':hms(rest),
+    value:hero.txt,
+    clock:hero.clock,
     served:Math.floor(done/DAY),
     remaining:Math.ceil(Math.max(left,0)/DAY),
     pct,
     pctLabel:pct.toFixed(6).replace('.',',')+' %',
     date:fd(now),start:fd(start),end:fd(end),key:K(now),
     headline:before?'ДО НАЧАЛА СЛУЖБЫ':finished?'СЛУЖБА ОКОНЧЕНА':'ДО ДЕМБЕЛЯ',
-    caption:before?'дней до начала службы':finished?'Ты дома':'дней до дома'
+    caption:finished?'Ты дома':hero.cap
   };
 }
 function shareRoundRect(ctx,x,y,w,h,r){
@@ -54,9 +51,9 @@ function drawShareCard(data,theme){
   label('ДМБ',96,127,44,c.fg,700,'left',300,display);
   label(data.date,984,127,30,c.muted,500,'right',520);rule(186);
   label(data.headline,540,274,31,c.muted,600,'center');
-  label(nf.format(data.daysWhole),540,470,236,c.fg,700,'center',850,display);
+  label(data.value,540,470,236,c.fg,700,'center',850,display);
   label(data.caption,540,620,49,c.fg,500,'center',860);
-  label('и '+data.clock,540,700,72,c.muted,600,'center',700,display);
+  if(data.clock)label(data.clock,540,700,72,c.muted,600,'center',700,display);
   label('Пройдено',96,808,32,c.muted);
   label(data.pctLabel,984,808,49,c.fg,700,'right',620,display);
   const x=96,y=858,w=888,h=57;
