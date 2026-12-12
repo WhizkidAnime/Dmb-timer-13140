@@ -203,3 +203,42 @@ html.ios-soft-backdrop dialog::backdrop{
   background:var(--fg);color:var(--bg);font-size:14px;box-shadow:0 4px 18px var(--glass-shadow)}
 #hintText{flex:1}
 #hintClose{background:none;border:0;width:44px;height:44px;flex:none;font-size:24px;cursor:pointer}
+
+/* Последние дни. Надпись и форма метки дублируют цвет капсулы. */
+#p-timer[data-stage] .hero{flex:1 0 auto}
+#finish:not([hidden]){display:flex;align-items:center;gap:9px;margin:0 0 14px;
+  color:var(--fg);font-size:14px;line-height:20px;font-weight:600;letter-spacing:.01em}
+#finishMark{position:relative;display:flex;align-items:center;gap:3px;flex:none}
+#finishMark::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--cw2)}
+:is([data-stage="hundred"],[data-stage="fifty"],[data-stage="month"]) #finishMark::before{
+  width:14px;height:14px;background:none;border:3px solid var(--cw2)}
+[data-stage="fifty"] #finishMark::before{border-left-color:transparent;transform:rotate(45deg)}
+[data-stage="month"] #finishMark::before{border-radius:4px;border-width:2px;border-top-width:5px}
+[data-stage="space"] #finishMark::before{margin:0 4px;background:var(--cw3)}
+[data-stage="space"] #finishMark::after{content:"";position:absolute;left:-1px;width:18px;height:6px;
+  border:1.5px solid var(--cw3);border-radius:50%;transform:rotate(-30deg)}
+[data-stage="space"] .capsule{position:relative}
+[data-stage="space"] .capsule::after{content:"";position:absolute;inset:3px;pointer-events:none;border-radius:999px;
+  background:radial-gradient(circle at 8% 35%,#fff 1px,transparent 1.5px),
+  radial-gradient(circle at 30% 73%,#ffffffa6 .8px,transparent 1.3px),
+  radial-gradient(circle at 55% 22%,#ffffffc0 .6px,transparent 1.1px),
+  radial-gradient(circle at 84% 60%,#fff 1.1px,transparent 1.6px);background-size:89px 100%}
+[data-stage="week"] #finishMark::before{content:none}
+#finishMark i{height:10px;width:4px;border-radius:4px;background:var(--cw2)}
+#finishMark i.past{background:var(--line)}
+:is([data-stage="red"],[data-stage="yellow"],[data-stage="green"]) #finishMark{
+  background:#242529;border-radius:10px;padding:4px 5px}
+:is([data-stage="red"],[data-stage="yellow"],[data-stage="green"]) #finishMark::before{
+  width:7px;height:7px;background:#545558;box-shadow:10px 0 #545558,20px 0 #545558;margin-right:20px}
+:is([data-stage="red"],[data-stage="yellow"],[data-stage="green"]) #finishMark::after{
+  content:"";position:absolute;width:7px;height:7px;border-radius:50%;background:var(--cw2);box-shadow:0 0 6px var(--cw2)}
+[data-stage="yellow"] #finishMark::after{left:15px}
+[data-stage="green"] #finishMark::after{left:25px}
+[data-stage="home"] #finishMark::before{width:7px;height:13px;border:solid var(--cw3);
+  border-width:0 3px 3px 0;background:none;border-radius:1px;transform:translateY(-2px) rotate(45deg);margin:0 3px}
+@media (max-height:740px){
+  #p-timer[data-stage]{gap:10px}
+  #p-timer[data-stage] #finish{margin-bottom:8px}
+  #p-timer[data-stage] .big{font-size:min(14vh,calc(min(92vw,520px) / (var(--len,3) * .86)))}
+  #p-timer[data-stage] .cap{margin-top:8px}
+}

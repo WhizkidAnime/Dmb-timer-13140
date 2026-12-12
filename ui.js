@@ -87,9 +87,7 @@ let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('sho
 let hints=[],hintTimer;
 function startHints(){
   hints=[['mode','Нажми на число, чтобы переключить «Осталось» и «Прошло».'],
-    ['capsule','Нажми на шкалу прогресса, чтобы повторить анимацию.'],
-    ['swipe','Проведи по экрану в сторону, чтобы сменить вкладку.']]
-    .filter(([id])=>!reduced||id!=='capsule');
+    ['swipe','Проведи по экрану в сторону, чтобы сменить вкладку.']];
   hintTimer=setTimeout(nextHint,2000);
 }
 function pauseHint(){

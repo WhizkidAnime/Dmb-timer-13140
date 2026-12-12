@@ -63,7 +63,7 @@ function capUpdate(p){
   if(!capIntro||capFrame)return;
   if(Math.abs(p-capShown)>0.0002)capDraw(p,0,0);
 }
-$('capsule').onclick=()=>{finishHint('capsule');capPlay(0,lastPct,1600);};
+$('capsule').onclick=()=>capPlay(0,lastPct,1600);
 if(window.ResizeObserver)new ResizeObserver(capLayout).observe($('capsule'));
 else addEventListener('resize',capLayout);
 

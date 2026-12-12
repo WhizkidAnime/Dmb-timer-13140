@@ -10,17 +10,17 @@ function getShareSnapshot(now){
   const timing=serviceTime(now),{total,done,left}=timing;
   if(!Number.isFinite(total)||total<=0)throw new Error('Некорректные даты службы');
   const before=now<start,finished=left<=0;
-  const hero=heroValues(now,timing,'left');
+  const hero=heroValues(now,timing,'left'),stage=finishStages[finishStage(now)];
   const pct=clamp(done/total*100,0,100);
   return {
-    value:hero.txt,
+    value:hero.txt,water:stage?.water,
     clock:hero.clock,
     served:Math.floor(done/DAY),
     remaining:remainingSummary(left).value,
     pct,
     pctLabel:pct.toFixed(6).replace('.',',')+' %',
     date:fd(now),start:fd(start),end:fd(end),key:K(now),
-    headline:before?'ДО НАЧАЛА СЛУЖБЫ':finished?'СЛУЖБА ОКОНЧЕНА':'ДО ДЕМБЕЛЯ',
+    headline:before?'ДО НАЧАЛА СЛУЖБЫ':finished?'СЛУЖБА ОКОНЧЕНА':stage?stage.title.toUpperCase():'ДО ДЕМБЕЛЯ',
     caption:finished?'Ты дома':hero.cap
   };
 }
@@ -61,7 +61,7 @@ function drawShareCard(data,theme){
   ctx.save();shareRoundRect(ctx,x+3,y+3,w-6,h-6,(h-6)/2);ctx.clip();
   const fill=(w-6)*data.pct/100;
   if(fill>0){
-    const g=ctx.createLinearGradient(x,y,x+fill,y+h);c.water.forEach((v,i)=>g.addColorStop(i/(c.water.length-1),v));ctx.fillStyle=g;ctx.fillRect(x+3,y+3,fill,h-6);
+    const g=ctx.createLinearGradient(x,y,x+fill,y+h);const water=data.water||c.water;water.forEach((v,i)=>g.addColorStop(i/(water.length-1),v));ctx.fillStyle=g;ctx.fillRect(x+3,y+3,fill,h-6);
     if(data.pct<100){ctx.strokeStyle=dark?'rgba(255,255,255,.82)':'rgba(255,255,255,.55)';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x+3+fill,y+3);ctx.lineTo(x+3+fill,y+h-3);ctx.stroke();}
     const sheen=ctx.createLinearGradient(0,y,0,y+h);sheen.addColorStop(0,'rgba(255,255,255,.26)');sheen.addColorStop(.52,'rgba(255,255,255,0)');sheen.addColorStop(1,'rgba(0,0,0,.10)');ctx.fillStyle=sheen;ctx.fillRect(x+3,y+3,fill,h-6);
   }

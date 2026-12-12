@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ДМБ</title>
-<meta name="dmb-version" content="24">
+<meta name="dmb-version" content="25">
 <meta name="description" content="Таймер до дембеля: сколько осталось, армейские даты и свои события">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,18 +20,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <!-- Все файлы лежат в корне; порядок загрузки JS важен. -->
-<link rel="stylesheet" href="style.css?v=24" integrity="sha256-j9h5lZEk5jXtsCqhOrsDdSlmHfGSSH6uuLDWu0WTKtk=">
-<link rel="stylesheet" href="animations.css?v=24" integrity="sha256-Vu8SyUwNZf9255p+HSXhwIVZOKAHMI8rbqcKPs6u12E=">
-<script defer src="core.js?v=24" integrity="sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M="></script>
-<script defer src="storage.js?v=24" integrity="sha256-m6YGvnEN++AyrFaHiVGaptOOaHbTaBir2Jw7Z81iYW0="></script>
-<script defer src="ui.js?v=24" integrity="sha256-Er/dFNSrGVMbqEEvWMnandKLXvtGlq2WLmAwKSYnOxw="></script>
-<script defer src="timer.js?v=24" integrity="sha256-VyQ8dFIlNnYfQxoo4mREyscs2mza9r+gqfTwdu/01hw="></script>
-<script defer src="events.js?v=24" integrity="sha256-o/es3yJ6c3KHifciU8BPgzhhQ2gDyJ0EdxfGVyzHiS8="></script>
-<script defer src="celebrations.js?v=24" integrity="sha256-u/acidCx1ZqQRTaFk/nGimxAWInlLg9Zy4oXW1IptUc="></script>
-<script defer src="capsule.js?v=24" integrity="sha256-0G0OwKpbM4+jCaZ9bFjWZrN7AlLvj52gmz1wswKLxwo="></script>
-<script defer src="share.js?v=24" integrity="sha256-BTM+H8KEFeCzqT2e6ugfDa0HVBxidVzpYj97TPgVViM="></script>
-<script defer src="updates.js?v=24" integrity="sha256-eX93gqucF2T5ribnQSyszJBjwlIBcVpIcA8dMBMyNBc="></script>
-<script defer src="app.js?v=24" integrity="sha256-wM53iNdjIebu0TENrZkxcVNsr9xwxBHlY4HJ2265NCs="></script>
+<link rel="stylesheet" href="style.css?v=25" integrity="sha256-GsPSV9w+hdy3kU1ENdUvbfHSSStLQxPieeU4F6X/IZ4=">
+<link rel="stylesheet" href="animations.css?v=25" integrity="sha256-Vu8SyUwNZf9255p+HSXhwIVZOKAHMI8rbqcKPs6u12E=">
+<script defer src="core.js?v=25" integrity="sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M="></script>
+<script defer src="storage.js?v=25" integrity="sha256-m6YGvnEN++AyrFaHiVGaptOOaHbTaBir2Jw7Z81iYW0="></script>
+<script defer src="ui.js?v=25" integrity="sha256-zi35cJfSgW8Ox3kuj7Veu87fo2xfP+pl9werXcKxGyI="></script>
+<script defer src="timer.js?v=25" integrity="sha256-ZZWE5EFtni8kGnpDrxVUM/dlQ7Ey15MjeR7DrokeGvw="></script>
+<script defer src="events.js?v=25" integrity="sha256-o/es3yJ6c3KHifciU8BPgzhhQ2gDyJ0EdxfGVyzHiS8="></script>
+<script defer src="celebrations.js?v=25" integrity="sha256-LzWMG5ZoR6v+XgHzBXlnXVuAzzZAwTrt79PE8jckVO0="></script>
+<script defer src="capsule.js?v=25" integrity="sha256-oQ02yTL+IBhDkuZA09BgZsc/FA5IiXXfXCE+BEngm4w="></script>
+<script defer src="share.js?v=25" integrity="sha256-njYvJBmhI7pFZERNQ2wa8jux/9JlkZs2zxr6B4CjyFw="></script>
+<script defer src="updates.js?v=25" integrity="sha256-eX93gqucF2T5ribnQSyszJBjwlIBcVpIcA8dMBMyNBc="></script>
+<script defer src="app.js?v=25" integrity="sha256-wM53iNdjIebu0TENrZkxcVNsr9xwxBHlY4HJ2265NCs="></script>
 </head>
 <body>
 <div class="app" hidden>
@@ -47,6 +47,10 @@
     <!-- Таймер -->
     <div class="panel" id="p-timer" role="tabpanel">
       <div class="hero">
+        <div id="finish" hidden>
+          <span id="finishMark" aria-hidden="true"></span>
+          <span id="finishLabel"></span>
+        </div>
         <button class="big" id="big" title="Нажми, чтобы переключить «осталось» и «прошло»"></button>
         <div class="cap" id="cap"></div>
         <div class="clock" id="clock"></div>
@@ -65,7 +69,7 @@
           <div class="pct" id="pct"></div>
           <button type="button" class="share-icon" id="shareBtn" aria-label="Поделиться прогрессом" title="Поделиться прогрессом"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V3m-4 4 4-4 4 4M8 10H6a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7a2 2 0 0 0-2-2h-2"/></svg></button>
         </div>
-        <button class="capsule" id="capsule" type="button" aria-label="Прогресс службы. Нажми, чтобы повторить анимацию">
+        <button class="capsule" id="capsule" type="button" aria-label="Прогресс службы">
           <svg class="capsvg" id="capSvg" aria-hidden="true">
             <defs>
               <linearGradient id="capWaterGrad" x1="0" y1="0.1" x2="1" y2="0.95">
@@ -207,6 +211,6 @@
 <div class="toast" id="toast" role="status"></div>
 
 <!-- Маркер для обнаружения обновления со старых версий (до v18). -->
-<script>/* ДМБ v24: код вынесен в отдельные файлы. */</script>
+<script>/* ДМБ v25: код вынесен в отдельные файлы. */</script>
 </body>
 </html>

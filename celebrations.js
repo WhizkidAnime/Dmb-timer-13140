@@ -17,7 +17,7 @@ function ceProgress(n){
 }
 function ceRound(n,left){
   const title=left?(n===100?'Стодневка':n===50?'Полтинник':n===20?'Дембельская пачка':n+' дней до дома'):n+' дней службы';
-  return ceEvent('round',title,n,dn(n)+(left?' до дома.':' службы позади.'),['#d97706','rgba(217,119,6,.22)'],left&&n===100?90:60);
+  return ceEvent('round',title,n,dn(n)+(left?' до дома.':' службы позади.'),['#d97706','rgba(217,119,6,.22)'],left&&(n===100||n===50)?90:60);
 }
 function ceTraffic(n){
   const names={3:'Красный',2:'Жёлтый',1:'Зелёный'};
