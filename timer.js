@@ -187,10 +187,9 @@ function tick(force=false){
     refreshTimeline(now);
     renderNext(now);
   }
-  // В последние 60 секунд поздравление предыдущего дня не закрывает цифры.
-  if(period==='seconds'){
-    if($('dlgCelebrate').open)$('dlgCelebrate').close();
-  }else checkCelebration(k);
+  // В последнюю минуту не открываем новое окно поверх отсчёта.
+  // Уже открытое поздравление остаётся до нажатия «Продолжить».
+  if(period!=='seconds')checkCelebration(k);
 }
 
 function runIntro(){

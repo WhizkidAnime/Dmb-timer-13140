@@ -56,7 +56,7 @@ function buildCelebrations(first,last){
   for(const list of plan.values())list.sort((a,b)=>b.priority-a.priority);
   return plan;
 }
-let celebrationPlan=new Map(),celebrationTimer=0;
+let celebrationPlan=new Map();
 const celebrationReadyAt=performance.now()+1500;
 function fxEl(cls,parent,vars={},text){
   const el=makeEl('span',cls,text);
@@ -104,8 +104,6 @@ function showCelebration(events){
   renderCelebration(events);
   try{d.showModal();lockBg(true);$('celebrateTitle').focus({preventScroll:true});}
   catch(e){if(d.open)d.close();lockBg(!!document.querySelector('dialog[open]'));return false;}
-  // Поздравление автоматически закрывается.
-  celebrationTimer=setTimeout(()=>d.close(),reduced?7000:5500);
   return true;
 }
 function checkCelebration(day){
@@ -120,10 +118,5 @@ function checkCelebration(day){
 }
 $('celebrateClose').onclick=()=>$('dlgCelebrate').close();
 $('dlgCelebrate').addEventListener('close',()=>{
-  clearTimeout(celebrationTimer);celebrationTimer=0;
   $('celebrateVisual').replaceChildren();lockBg(!!document.querySelector('dialog[open]'));
 });
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&$('dlgCelebrate').open)$('dlgCelebrate').close();
-});
-

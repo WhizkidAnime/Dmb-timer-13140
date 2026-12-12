@@ -13,7 +13,7 @@ function showDates(){
   setText('hDates',first?'Настроим таймер':'Даты службы');
   setText('datesSave',first?'Начать отсчёт':'Сохранить');
   setText('importBtn',first?'Восстановить из копии':'Восстановить');
-  $('inS').value=S.start;$('inE').value=S.end;
+  $('inS').value=dateText(S.start);$('inE').value=dateText(S.end);
   setText('datesErr',loadWarning||rangeWarning(outsideCount(S)));
   setText('backupInfo','');
   $('resetAll').classList.remove('armed');
@@ -26,8 +26,12 @@ function showDates(){
 $('setBtn').onclick=showDates;
 $('datesSave').onclick=()=>{
   if($('dlgDates').classList.contains('closing'))return;
-  const s=$('inS').value,e=$('inE').value;
-  if(!validDate(s)||!validDate(e)){setText('datesErr','Укажи обе даты службы.');return;}
+  const s=readDate($('inS')),e=readDate($('inE'));
+  if(!s||!e){
+    const name=!s?'дату начала службы':'дату дембеля';
+    setText('datesErr','Проверь '+name+'. Формат ДД.ММ.ГГГГ.');
+    return;
+  }
   if(e<=s){setText('datesErr','Дата дембеля должна быть позже даты начала службы.');return;}
   const first=!S.start,next={...S,start:s,end:e};
   const count=outsideCount(next);

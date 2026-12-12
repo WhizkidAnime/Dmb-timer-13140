@@ -1,3 +1,46 @@
+// Учитываем способ ввода и при возврате фокуса из открытого диалога.
+document.addEventListener('pointerdown',()=>root.classList.add('pointer-input'),true);
+document.addEventListener('keydown',()=>root.classList.remove('pointer-input'),true);
+
+/* ---------- Ручной ввод дат ---------- */
+// На экране ДД.ММ.ГГГГ, в состоянии и резервной копии по-прежнему ГГГГ-ММ-ДД.
+const dateText=iso=>iso.split('-').reverse().join('.');
+function readDate(field){
+  const match=/^(\d{2})\.?(\d{2})\.?(\d{4})$/.exec(field.value.trim());
+  if(!match)return '';
+  const iso=match[3]+'-'+match[2]+'-'+match[1];
+  return validDate(iso)?iso:'';
+}
+function formatDateInput(e){
+  if(e.isComposing)return;
+  const field=e.target,raw=field.value;
+  // Поддерживаем и вставку полной даты из резервной копии.
+  if(/^\d{4}-\d{2}-\d{2}$/.test(raw)){
+    field.value=dateText(raw);
+    return;
+  }
+  const pos=field.selectionStart??raw.length;
+  const before=raw.slice(0,pos).replace(/\D/g,'').length;
+  const digits=raw.replace(/\D/g,'').slice(0,8);
+  const text=[digits.slice(0,2),digits.slice(2,4),digits.slice(4)].filter(Boolean).join('.');
+  if(text===raw)return;
+  // Привязываем курсор к цифрам при правке дня или месяца внутри даты.
+  let caret=before+(before>2?1:0)+(before>4?1:0);
+  if(text[caret]==='.'&&(raw[pos-1]==='.'||e.inputType==='deleteContentForward'))caret++;
+  field.value=text;
+  field.setSelectionRange(caret,caret);
+}
+for(const id of ['inS','inE','evD']){
+  const field=$(id);
+  field.addEventListener('input',formatDateInput);
+  field.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'||e.isComposing)return;
+    e.preventDefault();
+    if(id==='inS')$('inE').focus();
+    else $(id==='inE'?'datesSave':'evAdd').click();
+  });
+}
+
 /* ---------- Анимации ---------- */
 function animIn(el,from,dur){if(reduced||!el.animate)return;
   el.animate([Object.assign({opacity:0},from),{opacity:1,transform:'translate3d(0,0,0)'}],{duration:dur||380,easing:'cubic-bezier(.2,.8,.2,1)'});}

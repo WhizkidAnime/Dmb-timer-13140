@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ДМБ</title>
-<meta name="dmb-version" content="25">
+<meta name="dmb-version" content="26">
 <meta name="description" content="Таймер до дембеля: сколько осталось, армейские даты и свои события">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,18 +20,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <!-- Все файлы лежат в корне; порядок загрузки JS важен. -->
-<link rel="stylesheet" href="style.css?v=25" integrity="sha256-GsPSV9w+hdy3kU1ENdUvbfHSSStLQxPieeU4F6X/IZ4=">
-<link rel="stylesheet" href="animations.css?v=25" integrity="sha256-Vu8SyUwNZf9255p+HSXhwIVZOKAHMI8rbqcKPs6u12E=">
-<script defer src="core.js?v=25" integrity="sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M="></script>
-<script defer src="storage.js?v=25" integrity="sha256-m6YGvnEN++AyrFaHiVGaptOOaHbTaBir2Jw7Z81iYW0="></script>
-<script defer src="ui.js?v=25" integrity="sha256-zi35cJfSgW8Ox3kuj7Veu87fo2xfP+pl9werXcKxGyI="></script>
-<script defer src="timer.js?v=25" integrity="sha256-ZZWE5EFtni8kGnpDrxVUM/dlQ7Ey15MjeR7DrokeGvw="></script>
-<script defer src="events.js?v=25" integrity="sha256-o/es3yJ6c3KHifciU8BPgzhhQ2gDyJ0EdxfGVyzHiS8="></script>
-<script defer src="celebrations.js?v=25" integrity="sha256-LzWMG5ZoR6v+XgHzBXlnXVuAzzZAwTrt79PE8jckVO0="></script>
-<script defer src="capsule.js?v=25" integrity="sha256-oQ02yTL+IBhDkuZA09BgZsc/FA5IiXXfXCE+BEngm4w="></script>
-<script defer src="share.js?v=25" integrity="sha256-njYvJBmhI7pFZERNQ2wa8jux/9JlkZs2zxr6B4CjyFw="></script>
-<script defer src="updates.js?v=25" integrity="sha256-eX93gqucF2T5ribnQSyszJBjwlIBcVpIcA8dMBMyNBc="></script>
-<script defer src="app.js?v=25" integrity="sha256-wM53iNdjIebu0TENrZkxcVNsr9xwxBHlY4HJ2265NCs="></script>
+<link rel="stylesheet" href="style.css?v=26" integrity="sha256-g+erJuSkOuItFwxEMWqLOU7nlhYWYg7uzz5JfwfP5Is=">
+<link rel="stylesheet" href="animations.css?v=26" integrity="sha256-Vu8SyUwNZf9255p+HSXhwIVZOKAHMI8rbqcKPs6u12E=">
+<script defer src="core.js?v=26" integrity="sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M="></script>
+<script defer src="storage.js?v=26" integrity="sha256-m6YGvnEN++AyrFaHiVGaptOOaHbTaBir2Jw7Z81iYW0="></script>
+<script defer src="ui.js?v=26" integrity="sha256-cHyWCA6m73fLpG86TFGPhQTKeb2HC1p+yfOBMo3vDgI="></script>
+<script defer src="timer.js?v=26" integrity="sha256-7jPFtakLfZKWY57VuxsInxem1nEeXQyssd+bQcXf1cE="></script>
+<script defer src="events.js?v=26" integrity="sha256-UoUVw9a7io+hL4W/FZYh+8mCV77RxllEUiUljfk2Vs8="></script>
+<script defer src="celebrations.js?v=26" integrity="sha256-+5vK3koKjSViP5B0Ij1G7TNT/j7dU7Jsyj1vSm0AwO8="></script>
+<script defer src="capsule.js?v=26" integrity="sha256-oQ02yTL+IBhDkuZA09BgZsc/FA5IiXXfXCE+BEngm4w="></script>
+<script defer src="share.js?v=26" integrity="sha256-njYvJBmhI7pFZERNQ2wa8jux/9JlkZs2zxr6B4CjyFw="></script>
+<script defer src="updates.js?v=26" integrity="sha256-eX93gqucF2T5ribnQSyszJBjwlIBcVpIcA8dMBMyNBc="></script>
+<script defer src="app.js?v=26" integrity="sha256-2akIblQRoChrxcOJYWmhmlgdXFZKAt62vdODT3wOe6I="></script>
 </head>
 <body>
 <div class="app" hidden>
@@ -121,9 +121,9 @@
 <dialog class="sheet" id="dlgDates" aria-labelledby="hDates">
   <div class="shead"><h3 id="hDates" tabindex="-1">Даты службы</h3><button class="sx" data-close aria-label="Закрыть"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
   <label for="inS">Начало службы</label>
-  <input type="date" id="inS">
+  <input type="text" class="date-field" id="inS" inputmode="numeric" enterkeyhint="next" placeholder="ДД.ММ.ГГГГ" autocomplete="off" maxlength="10" spellcheck="false">
   <label for="inE">Дата дембеля</label>
-  <input type="date" id="inE">
+  <input type="text" class="date-field" id="inE" inputmode="numeric" enterkeyhint="done" placeholder="ДД.ММ.ГГГГ" autocomplete="off" maxlength="10" spellcheck="false">
   <div class="err" id="datesErr" role="alert"></div>
   <div class="drow">
     <button class="btn" id="datesSave">Сохранить</button>
@@ -150,7 +150,7 @@
   <label for="evT">Название</label>
   <input type="text" id="evT" placeholder="Например, присяга или отпуск" maxlength="60">
   <label for="evD">Дата</label>
-  <input type="date" id="evD">
+  <input type="text" class="date-field" id="evD" inputmode="numeric" enterkeyhint="done" placeholder="ДД.ММ.ГГГГ" autocomplete="off" maxlength="10" spellcheck="false">
   <div class="err" id="addErr" role="alert"></div>
   <div class="drow">
     <button class="btn" id="evAdd">Добавить</button>
@@ -211,6 +211,6 @@
 <div class="toast" id="toast" role="status"></div>
 
 <!-- Маркер для обнаружения обновления со старых версий (до v18). -->
-<script>/* ДМБ v25: код вынесен в отдельные файлы. */</script>
+<script>/* ДМБ v26: код вынесен в отдельные файлы. */</script>
 </body>
 </html>

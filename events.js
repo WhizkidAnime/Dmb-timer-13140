@@ -114,8 +114,9 @@ $('evDel').onclick=()=>{const b=$('evDel');
 
 $('addBtn').onclick=()=>{$('evT').value='';$('evD').value='';$('addErr').textContent='';openSheet($('dlgAdd'));};
 $('evAdd').onclick=()=>{
-  const t=$('evT').value.trim(),d=$('evD').value;
-  if(!t||!validDate(d)){$('addErr').textContent='Укажи название и дату';return;}
+  const t=$('evT').value.trim(),d=readDate($('evD'));
+  if(!t){setText('addErr','Укажи название события.');return;}
+  if(!d){setText('addErr','Проверь дату события. Формат ДД.ММ.ГГГГ.');return;}
   const date=P(d);
   if(date<start||date>end){$('addErr').textContent='Дата должна быть в пределах службы: '+fd(start)+' – '+fd(end);return;}
   const id=Date.now().toString(36);

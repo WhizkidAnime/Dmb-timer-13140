@@ -29,9 +29,7 @@ button,input,textarea{font:inherit;color:inherit}
 header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 20px 8px}
 .mark{font-family:var(--display);font-weight:700;font-size:15px;letter-spacing:.02em}
 .tools{display:flex;gap:4px}
-.tb{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer;transition:border-color .2s,transform .15s}
-.tb:hover{border-color:var(--fg)}
-.tb:active,.btn:active{transform:scale(.96)}
+.tb{background:none;border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:14px;cursor:pointer}
 
 main{flex:1;min-height:0;position:relative}
 .panel{position:absolute;inset:0;display:flex;flex-direction:column;padding:8px 20px 100px;overflow-y:auto;overscroll-behavior:contain}
@@ -84,10 +82,10 @@ ol.tl{list-style:none;margin:0;padding:0}
 .tl li.flash{animation:flash 1.4s var(--ease)}
 .empty{color:var(--mute);font-size:15px;padding:16px 0;line-height:1.5}
 
-.btn{border:0;background:var(--fg);color:var(--bg);border-radius:999px;padding:12px 20px;font-weight:500;cursor:pointer;font-size:15px;transition:transform .15s}
+.btn{border:0;background:var(--fg);color:var(--bg);border-radius:999px;padding:12px 20px;font-weight:500;cursor:pointer;font-size:15px}
 .btn.ghost{background:none;color:var(--fg);border:1px solid var(--line)}
 .btn.wide{width:100%;flex:none;margin-top:12px}
-input[type=text],input[type=date]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px;width:100%;min-width:0}
+input[type=text]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px;width:100%;min-width:0}
 
 /* Нижнее меню: плавающая стеклянная капсула */
 nav.tabs{position:absolute;left:14px;right:14px;bottom:10px;z-index:5;display:flex;padding:6px;border-radius:999px;
@@ -146,15 +144,16 @@ dialog.sheet.closing::backdrop{animation:fadeOut .26s ease-in forwards}
 /* iOS и веб-приложение */
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body{overscroll-behavior:none}
-button,.chip,nav.tabs button{-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-textarea,input[type=text],input[type=date]{font-size:16px}
-input[type=date]{-webkit-appearance:none;appearance:none;min-height:44px;text-align:left}
+button{-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+/* При касании не показываем кольцо фокуса. Для клавиатуры остаётся :focus-visible. */
+html.pointer-input button:focus{outline:none}
+textarea,input[type=text]{font-size:16px}
+input.date-field{-webkit-appearance:none;appearance:none;min-height:44px;text-align:center;font-variant-numeric:tabular-nums}
+input.date-field::placeholder{color:var(--mute);opacity:1}
 .backup{margin-top:22px;padding-top:16px;border-top:1px solid var(--line)}
 .backup p{margin:0 0 10px;font-size:14px;color:var(--mute)}
 .shead{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
-.sx{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;display:grid;place-items:center;margin:-4px -4px 0 0;transition:transform .15s,border-color .2s}
-.sx:hover{border-color:var(--fg)}
-.sx:active{transform:scale(.92)}
+.sx{flex:none;width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;display:grid;place-items:center;margin:-4px -4px 0 0}
 .sx svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
 dialog.sheet{overscroll-behavior:contain}
 html.locked,html.locked body{overflow:hidden}
@@ -173,9 +172,7 @@ html.ios-soft-backdrop dialog::backdrop{
 /* Карточка прогресса: отдельное окно, изображение создаётся только по запросу. */
 .prog-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px;min-width:0}
 .prog-head .pct{margin-bottom:0;min-width:0}
-.share-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;background:none;border:1px solid var(--line);border-radius:999px;cursor:pointer;transition:transform .15s,border-color .2s}
-.share-icon:hover{border-color:var(--fg)}
-.share-icon:active{transform:scale(.92)}
+.share-icon{width:44px;height:44px;flex:none;display:grid;place-items:center;background:none;border:1px solid var(--line);border-radius:999px;cursor:pointer}
 .share-icon svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
 #dlgShare{padding-top:18px;max-height:min(88vh,calc(100% - env(safe-area-inset-top,0px) - 12px))}
 .share-stage{position:relative;width:min(100%,300px,38vh);aspect-ratio:4/5;margin:0 auto;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--soft);display:grid;place-items:center}
