@@ -151,10 +151,10 @@ dialog.sheet.closing::backdrop{animation:fadeOut var(--exit-time,.26s) ease-in f
 .sheet .origin{margin-top:16px;padding-top:14px;border-top:1px solid var(--line);line-height:1.55}
 .sheet .olab{font-size:13px;color:var(--mute);margin-bottom:4px}
 .drow{display:flex;gap:8px;margin-top:22px;flex-wrap:wrap}
-/* Даты: две равные кнопки в каждой строке, без пустого места под ошибку. */
-#dlgDates .drow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
-#dlgDates .drow .btn{display:block;width:100%;min-width:0;min-height:44px;padding:8px 6px;font-size:clamp(13px,3.8vw,15px);line-height:1.25;text-align:center;overflow-wrap:anywhere}
-#dlgDates .err:empty{display:none}
+/* В формах дат и событий кнопки поровну делят ширину поля. */
+:is(#dlgDates,#dlgAdd) .drow{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
+:is(#dlgDates,#dlgAdd) .drow .btn{display:block;width:100%;min-width:0;min-height:44px;padding:8px 6px;font-size:clamp(13px,3.8vw,15px);line-height:1.25;text-align:center;overflow-wrap:anywhere}
+:is(#dlgDates,#dlgAdd) .err:empty{display:none}
 #dlgDates .backup{margin-top:16px;padding-top:14px}
 #dlgDates .danger{margin-top:16px}
 .danger{background:none;border:0;padding:0;margin-top:20px;color:var(--mute);text-decoration:underline;text-underline-offset:3px;cursor:pointer;font-size:14px}
@@ -206,7 +206,7 @@ html.ios-light dialog.sheet{--sheet-shadow:0 -1px 0 var(--line),0 -6px 32px rgba
 .share-placeholder[hidden]{display:none}
 #dlgShare .share-stage{margin-top:14px}
 #dlgShare .drow{margin-top:16px;display:block}
-#shareSend{display:block;width:100%;min-height:46px;padding:10px 16px;background:#fff;color:#000;border:1px solid var(--line);font-size:15px;line-height:1.25}
+#shareSend{display:block;width:100%;min-height:46px;padding:10px 16px;font-size:15px;line-height:1.25}
 #shareSend:disabled{opacity:.42;cursor:default}
 @media (min-width:640px) and (max-height:640px){#dlgShare{padding-top:14px}}
 @media (max-height:640px){.share-stage{width:min(100%,250px,33vh)}#dlgShare .share-stage{margin-top:10px}}
