@@ -16,7 +16,7 @@ function getShareSnapshot(now){
     value:hero.txt,
     clock:hero.clock,
     served:Math.floor(done/DAY),
-    remaining:Math.ceil(Math.max(left,0)/DAY),
+    remaining:remainingSummary(left).value,
     pct,
     pctLabel:pct.toFixed(6).replace('.',',')+' %',
     date:fd(now),start:fd(start),end:fd(end),key:K(now),
@@ -67,7 +67,7 @@ function drawShareCard(data,theme){
   }
   ctx.restore();shareRoundRect(ctx,x,y,w,h,h/2);ctx.strokeStyle=c.rim;ctx.lineWidth=2;ctx.stroke();
   label('Прошло',96,982,30,c.muted);label('Осталось',984,982,30,c.muted,500,'right');
-  label(dn(data.served),96,1036,42,c.fg,600,'left',412);label(dn(data.remaining),984,1036,42,c.fg,600,'right',412);
+  label(dn(data.served),96,1036,42,c.fg,600,'left',412);label(data.remaining,984,1036,42,c.fg,600,'right',412);
   rule(1118);
   label('Начало службы',96,1186,28,c.muted);label('Дембель',984,1186,28,c.muted,500,'right');
   label(data.start,96,1243,34,c.fg,600,'left',420);label(data.end,984,1243,34,c.fg,600,'right',420);

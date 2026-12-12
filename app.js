@@ -1,41 +1,86 @@
-// Настройки дат и запуск приложения (загружается последним).
-$('setBtn').onclick=()=>{$('inS').value=S.start;$('inE').value=S.end;$('datesErr').textContent='';
-  $('resetAll').classList.remove('armed');$('resetAll').textContent='Сбросить всё: даты и события';openSheet($('dlgDates'));};
+// Настройка дат и запуск приложения (загружается последним).
+let datesSession=0,tickInterval;
+function rangeWarning(count){
+  return count?'Событий вне срока службы: '+count+'. Они останутся в памяти и резервных копиях. В списке появятся только события в пределах срока.':'';
+}
+function outsideCount(state){
+  return state.events.filter(e=>e.date<state.start||e.date>state.end).length;
+}
+function showDates(){
+  datesSession++;
+  const first=!S.start,d=$('dlgDates');
+  d.classList.toggle('first-run',first);
+  setText('hDates',first?'Настроим таймер':'Даты службы');
+  setText('datesSave',first?'Начать отсчёт':'Сохранить');
+  setText('importBtn',first?'Восстановить из копии':'Восстановить');
+  $('inS').value=S.start;$('inE').value=S.end;
+  setText('datesErr',loadWarning||rangeWarning(outsideCount(S)));
+  setText('backupInfo','');
+  $('resetAll').classList.remove('armed');
+  setText('resetAll','Сбросить всё: даты и события');
+  $('undoImport').hidden=first||!parseState(readLocal(UNDO_KEY));
+  exportInfo();
+  if(!d.open)openSheet(d);
+  else{$('hDates').focus();d.scrollTop=0;}
+}
+$('setBtn').onclick=showDates;
 $('datesSave').onclick=()=>{
+  if($('dlgDates').classList.contains('closing'))return;
   const s=$('inS').value,e=$('inE').value;
-  if(!s||!e||P(e)<=P(s)){$('datesErr').textContent='Дата дембеля должна быть позже даты начала службы';return;}
-  S.start=s;S.end=e;save();closeSheet($('dlgDates'));setup();swapHero();capPlay(0,lastPct,1400);toast('Даты сохранены');
+  if(!validDate(s)||!validDate(e)){setText('datesErr','Укажи обе даты службы.');return;}
+  if(e<=s){setText('datesErr','Дата дембеля должна быть позже даты начала службы.');return;}
+  const first=!S.start,next={...S,start:s,end:e};
+  const count=outsideCount(next);
+  if(count&&(s!==S.start||e!==S.end)&&!confirm(rangeWarning(count)+'\n\nСохранить новые даты?'))return;
+  if(!commit(next,'edit','datesErr'))return;
+  activateState();
+  if(first)startHints();
+  else toast('Даты сохранены');
 };
-$('resetAll').onclick=()=>{const b=$('resetAll');
-  if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Нажми ещё раз: всё будет удалено';return;}
-  S=clone(DEF);save();applyTheme();closeSheet($('dlgDates'));setup();showTab('timer',false);swapHero();toast('Всё сброшено');};
+$('resetAll').onclick=()=>{
+  const b=$('resetAll');
+  if(!b.classList.contains('armed')){
+    b.classList.add('armed');b.textContent='Нажми ещё раз: всё будет удалено';return;
+  }
+  if(!commit({...DEF,events:[]},'reset','datesErr'))return;
+  loadWarning='';start=end=null;intro=false;showPast=false;
+  clearInterval(tickInterval);cancelAnimationFrame(capFrame);capFrame=0;capIntro=false;
+  app.hidden=true;stopHints();applyTheme();showDates();
+};
 
-
-// Если окно просмотра не сообщает свою высоту, задаём её по экрану устройства
+// Если окно просмотра не сообщает свою высоту, задаём её по экрану устройства.
 function fitHeight(){
-  if(window.innerHeight<400){app.style.height=Math.max((screen.height||700)-160,500)+'px';}
+  if(window.innerHeight<400)app.style.height=Math.max((screen.height||700)-160,500)+'px';
   else app.style.height='';
-  movePill();fitBig();
+  if(start){movePill();fitBig();}
+}
+function syncTicker(){
+  clearInterval(tickInterval);
+  if(start&&!document.hidden)tickInterval=setInterval(tick,1000);
+}
+function activateState(){
+  const initial=!start;
+  datesSession++;
+  loadWarning='';
+  app.hidden=false;applyTheme();
+  if($('dlgDates').open)closeSheet($('dlgDates'));
+  intro=initial&&!reduced;showPast=false;
+  setup();showTab(S.tab,false);
+  if(initial)runIntro();
+  else{swapHero();capPlay(0,lastPct,1400);}
+  syncTicker();
 }
 addEventListener('resize',fitHeight);
 fitHeight();
-
-applyTheme();
-if(!TABS.includes(S.tab))S.tab='timer';
-showTab(S.tab,false);
-setup();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{movePill();fitBig();});
-runIntro();
-let tickInterval;
-function syncTicker(){
-  clearInterval(tickInterval);
-  if(!document.hidden)tickInterval=setInterval(tick,1000);
-}
-syncTicker();
-// Пересчёт после возврата в приложение (iOS замораживает таймеры в фоне)
+if(S.start){
+  const warning=loadWarning;
+  activateState();
+  if(warning)toast(warning);
+}else{applyTheme();showDates();}
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(start){movePill();fitBig();}});
+// iOS замораживает таймеры в фоне.
 document.addEventListener('visibilitychange',()=>{
   syncTicker();
-  if(!document.hidden){tick();fitHeight();}
+  if(start&&!document.hidden){tick();fitHeight();}
 });
-
 initUpdates();

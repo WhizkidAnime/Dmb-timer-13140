@@ -7,7 +7,8 @@ function swapHero(){animIn($('big'),{transform:'translate3d(0,14px,0)'});animIn(
 const TABS=['timer','events'];
 function showTab(t,animate){
   const prev=S.tab, i=TABS.indexOf(t), dir=Math.sign(i-TABS.indexOf(prev));
-  S.tab=t;save();
+  if(t!==prev&&!preference({tab:t}))return;
+  if(t==='events'&&hints.length)pauseHint();
   TABS.forEach(x=>{$('p-'+x).hidden=x!==t;});
   tabButtons.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   $('ind').style.transform='translateX('+(i*100)+'%)';
@@ -28,15 +29,16 @@ $('main').addEventListener('touchstart',e=>{
 $('main').addEventListener('touchend',e=>{
   if(!tOk)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
   if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
-  const i=TABS.indexOf(S.tab)+(dx<0?1:-1);if(i>=0&&i<TABS.length)showTab(TABS[i],true);},{passive:true});
+  const i=TABS.indexOf(S.tab)+(dx<0?1:-1);if(i>=0&&i<TABS.length){finishHint('swipe');showTab(TABS[i],true);}},{passive:true});
 
 /* ---------- Листы ---------- */
 function lockBg(on){
   root.classList.toggle('locked',on);
   if(on)app.setAttribute('inert','');else app.removeAttribute('inert');
 }
-function openSheet(d){d.classList.remove('closing');lockBg(true);d.showModal();d.querySelector('h3').focus({preventScroll:true});}
+function openSheet(d){pauseHint();d.classList.remove('closing');lockBg(true);d.showModal();d.querySelector('h3').focus({preventScroll:true});}
 function closeSheet(d){
+  if(d===$('dlgDates')&&!S.start)return;
   if(!d.open||d.classList.contains('closing'))return;
   if(reduced){d.close();return;}
   d.classList.add('closing');
@@ -76,7 +78,38 @@ function applyTheme(){if(S.theme)root.dataset.theme=S.theme;else delete root.dat
 if(systemTheme.addEventListener)systemTheme.addEventListener('change',syncThemeColor);
 else if(systemTheme.addListener)systemTheme.addListener(syncThemeColor);
 
-$('themeBtn').onclick=()=>{S.theme=S.theme===null?'light':S.theme==='light'?'dark':null;save();applyTheme();};
+$('themeBtn').onclick=()=>{if(preference({theme:S.theme===null?'light':S.theme==='light'?'dark':null}))applyTheme();};
 
 let tt;function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('show'),2400);}
 
+
+// Подсказки появляются только в сеансе первой настройки и не перекрывают диалоги.
+let hints=[],hintTimer;
+function startHints(){
+  hints=[['mode','Нажми на число, чтобы переключить «Осталось» и «Прошло».'],
+    ['capsule','Нажми на шкалу прогресса, чтобы повторить анимацию.'],
+    ['swipe','Проведи по экрану в сторону, чтобы сменить вкладку.']]
+    .filter(([id])=>!reduced||id!=='capsule');
+  hintTimer=setTimeout(nextHint,2000);
+}
+function pauseHint(){
+  $('hint').hidden=true;
+  clearTimeout(hintTimer);
+  if(hints.length)hintTimer=setTimeout(nextHint,1500);
+}
+function stopHints(){hints=[];pauseHint();}
+function finishHint(id){
+  const current=hints[0]?.[0]===id;
+  hints=hints.filter(([key])=>key!==id);
+  if(current)pauseHint();
+}
+function nextHint(){
+  if(!hints.length)return;
+  if(document.hidden||document.querySelector('dialog[open]')){pauseHint();return;}
+  if(S.tab!=='timer')hints=hints.filter(([key])=>key==='swipe');
+  if(!hints.length)return;
+  const [id,text]=hints[0];
+  setText('hintText',text);$('hint').hidden=false;
+  hintTimer=setTimeout(()=>finishHint(id),5200);
+}
+$('hintClose').onclick=stopHints;

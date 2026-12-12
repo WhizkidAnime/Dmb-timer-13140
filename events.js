@@ -25,7 +25,7 @@ function milestones(){
   add('Сто дней до дома',be(100),'trad','Стодневка, одна из главных армейских дат. По традиции дембеля с этого времени отказываются от масла.','Классическая стодневка — «сто дней до приказа»: за 100 дней до приказа министра обороны об увольнении. Здесь она посчитана как 100 дней до даты дембеля, потому что дата приказа приложению неизвестна.');
   add('300 дней службы',fs(300),'trad','Триста дней службы позади.');
   add('Полтинник',be(50),'trad','50 дней до дома. По армейской присказке пора ставить водку в холодильник.','«Полтинник» в разговорной речи — пятьдесят.');
-  add('Месяц до дома',be(30),'trad','Последний месяц.');
+  add('30 дней до дома',be(30),'trad','До дембеля осталось ровно 30 дней.');
   add('Дембельская пачка',be(20),'trad','20 дней до дома. Пачку сигарет подписывают по дням и выкуривают по одной за вечер, чтобы последняя пришлась на день дембеля. Некурящие делают то же с коробкой конфет. Иногда такую пачку дембелю оформляют младшие сослуживцы.','В пачке 20 сигарет, по одной на каждый оставшийся день.');
   add('Космос',be(10),'trad','10 дней до дома.','Возможно, отсылка к обратному отсчёту перед стартом ракеты: 10, 9, 8…');
   add('Неделя до дома',be(7),'trad','Последняя неделя.');
@@ -35,7 +35,7 @@ function milestones(){
   add('Светофор: зелёный',be(1),'trad','Последний день. Завтра домой.',SV);
   for(let y=start.getFullYear()+1;y<=end.getFullYear();y++){const d=new Date(y,0,1);if(d>start&&d<end)add('Новый год '+y,d,'trad','Новый год в армии.');}
   add('Дембель',end,'trad','Служба окончена. Домой.');
-  S.events.forEach(e=>{const d=P(e.date);L.push({t:e.title,date:d,kind:'mine',id:e.id,desc:'Твоё событие.'});});
+  S.events.forEach(e=>{if(e.date>=S.start&&e.date<=S.end)L.push({t:e.title,date:P(e.date),kind:'mine',id:e.id,desc:'Твоё событие.'});});
   return L.sort((a,b)=>a.date-b.date||(a.kind==='month')-(b.kind==='month'));
 }
 
@@ -53,7 +53,7 @@ function renderNext(now=new Date()){
 
 /* ---------- События ---------- */
 function renderChips(){chipButtons.forEach(c=>c.setAttribute('aria-pressed',c.dataset.f===S.filter));}
-chipButtons.forEach(c=>c.onclick=()=>{if(S.filter===c.dataset.f)return;S.filter=c.dataset.f;save();renderChips();renderTL(true);$('tlScroll').scrollTop=0;});
+chipButtons.forEach(c=>c.onclick=()=>{if(S.filter===c.dataset.f)return;if(!preference({filter:c.dataset.f}))return;renderChips();renderTL(true);$('tlScroll').scrollTop=0;});
 $('pastBtn').onclick=()=>{showPast=!showPast;renderTL(true);};
 
 // При запуске на вкладке таймера откладываем создание строк до первого показа.
@@ -96,7 +96,7 @@ function renderTL(animate,flashId,now=new Date()){
 
 let curEv=null;
 function openEvent(m){
-  curEv=m;const diff=dayDiff(new Date(),m.date);
+  setText('delErr','');curEv=m;const diff=dayDiff(new Date(),m.date);
   $('hEv').textContent=m.t;
   $('evMeta').textContent=fd(m.date)+', день '+(dayDiff(start,m.date)+1)+' из '+totalDays;
   $('evCount').textContent=diff===0?'Сегодня':nf.format(Math.abs(diff));
@@ -108,18 +108,20 @@ function openEvent(m){
 }
 $('evDel').onclick=()=>{const b=$('evDel');
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Нажми ещё раз, чтобы удалить';return;}
-  S.events=S.events.filter(e=>e.id!==curEv.id);save();MSL=milestones();renderTL(false);renderNext();
+  if(!commit({...S,events:S.events.filter(e=>e.id!==curEv.id)},'edit','delErr'))return;
+  MSL=milestones();renderTL(false);renderNext();
   closeSheet($('dlgEv'));toast('Событие удалено');};
 
 $('addBtn').onclick=()=>{$('evT').value='';$('evD').value='';$('addErr').textContent='';openSheet($('dlgAdd'));};
 $('evAdd').onclick=()=>{
   const t=$('evT').value.trim(),d=$('evD').value;
-  if(!t||!d){$('addErr').textContent='Укажи название и дату';return;}
+  if(!t||!validDate(d)){$('addErr').textContent='Укажи название и дату';return;}
   const date=P(d);
   if(date<start||date>end){$('addErr').textContent='Дата должна быть в пределах службы: '+fd(start)+' – '+fd(end);return;}
   const id=Date.now().toString(36);
-  S.events.push({id,title:t,date:d});save();MSL=milestones();
-  if(S.filter!=='all'&&S.filter!=='mine'){S.filter='mine';renderChips();}
+  const filter=S.filter==='all'?'all':'mine';
+  if(!commit({...S,filter,events:[...S.events,{id,title:t,date:d}]},'edit','addErr'))return;
+  MSL=milestones();renderChips();
   if(dayDiff(new Date(),date)<0)showPast=true;
   closeSheet($('dlgAdd'));
   if(S.tab!=='events')showTab('events',true);

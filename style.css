@@ -188,3 +188,18 @@ html.ios-soft-backdrop dialog::backdrop{
 #shareSend{display:block;width:100%;min-height:46px;padding:10px 16px;background:#fff;color:#000;border:1px solid var(--line);font-size:15px;line-height:1.25}
 #shareSend:disabled{opacity:.42;cursor:default}
 @media (max-height:640px){.share-stage{width:min(100%,250px,33vh)}#dlgShare{padding-top:14px}#dlgShare .share-stage{margin-top:10px}}
+
+/* Первичная настройка использует тот же лист, что и изменение дат. */
+.app[hidden],.nextcard[hidden],#dlgDates.first-run [data-close],
+#dlgDates.first-run #exportBtn,#dlgDates.first-run #resetAll,
+#dlgDates.first-run #lastExport,#dlgDates .backup p:empty{display:none}
+#dlgDates.first-run .drow{grid-template-columns:1fr}
+#dlgDates #lastExport{margin:12px 0 0;font-size:13px}
+#dlgDates #undoImport{margin-top:12px;font-size:14px;width:100%}
+#backupInfo:not(:empty),#delErr:not(:empty){font-size:14px;margin-top:12px}
+#datesErr,#backupInfo,#delErr,#addErr{overflow-wrap:anywhere}
+#hint:not([hidden]){position:absolute;bottom:100px;left:16px;right:16px;z-index:6;
+  display:flex;align-items:center;padding:4px 4px 4px 14px;border-radius:16px;
+  background:var(--fg);color:var(--bg);font-size:14px;box-shadow:0 4px 18px var(--glass-shadow)}
+#hintText{flex:1}
+#hintClose{background:none;border:0;width:44px;height:44px;flex:none;font-size:24px;cursor:pointer}

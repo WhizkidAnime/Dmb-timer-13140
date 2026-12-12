@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ДМБ</title>
-<meta name="dmb-version" content="23">
+<meta name="dmb-version" content="24">
 <meta name="description" content="Таймер до дембеля: сколько осталось, армейские даты и свои события">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,21 +20,21 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <!-- Все файлы лежат в корне; порядок загрузки JS важен. -->
-<link rel="stylesheet" href="style.css?v=23" integrity="sha256-3jWOMR+zNBLmpSI1JOahVRr+mU4yuITjYYGs0gRfQ9Y=">
-<link rel="stylesheet" href="animations.css?v=23" integrity="sha256-Vu8SyUwNZf9255p+HSXhwIVZOKAHMI8rbqcKPs6u12E=">
-<script defer src="core.js?v=23" integrity="sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M="></script>
-<script defer src="storage.js?v=23" integrity="sha256-E9nJpPr5OKITMaFYxbnSVIccvRbynuUr4U4BpdwLerM="></script>
-<script defer src="ui.js?v=23" integrity="sha256-Joo0yrfqPS/VLqDJ478QcdBcpWDAjPY+jwR1cuwV3z8="></script>
-<script defer src="timer.js?v=23" integrity="sha256-jhXNWfppT9xvOZCwoAGjI/yofAq6Mmo/eejjgFiB4/0="></script>
-<script defer src="events.js?v=23" integrity="sha256-02571u6lb/ffeED7IO9vnso73mbAIJPikIGSW+kWpSw="></script>
-<script defer src="celebrations.js?v=23" integrity="sha256-nL3kPhv41IAMKnpN2BDQaMixQ2+dh/w4a3uzeJaHVDY="></script>
-<script defer src="capsule.js?v=23" integrity="sha256-oQ02yTL+IBhDkuZA09BgZsc/FA5IiXXfXCE+BEngm4w="></script>
-<script defer src="share.js?v=23" integrity="sha256-/spu18O3SJJDDaf2p92lomUz+wWmzr+AsblW9s4n2PQ="></script>
-<script defer src="updates.js?v=23" integrity="sha256-eX93gqucF2T5ribnQSyszJBjwlIBcVpIcA8dMBMyNBc="></script>
-<script defer src="app.js?v=23" integrity="sha256-TJ+5SYLaUd1Vfo7tr/GfFos3mcKxa0H5o8L3/huoN/U="></script>
+<link rel="stylesheet" href="style.css?v=24" integrity="sha256-j9h5lZEk5jXtsCqhOrsDdSlmHfGSSH6uuLDWu0WTKtk=">
+<link rel="stylesheet" href="animations.css?v=24" integrity="sha256-Vu8SyUwNZf9255p+HSXhwIVZOKAHMI8rbqcKPs6u12E=">
+<script defer src="core.js?v=24" integrity="sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M="></script>
+<script defer src="storage.js?v=24" integrity="sha256-m6YGvnEN++AyrFaHiVGaptOOaHbTaBir2Jw7Z81iYW0="></script>
+<script defer src="ui.js?v=24" integrity="sha256-Er/dFNSrGVMbqEEvWMnandKLXvtGlq2WLmAwKSYnOxw="></script>
+<script defer src="timer.js?v=24" integrity="sha256-VyQ8dFIlNnYfQxoo4mREyscs2mza9r+gqfTwdu/01hw="></script>
+<script defer src="events.js?v=24" integrity="sha256-o/es3yJ6c3KHifciU8BPgzhhQ2gDyJ0EdxfGVyzHiS8="></script>
+<script defer src="celebrations.js?v=24" integrity="sha256-u/acidCx1ZqQRTaFk/nGimxAWInlLg9Zy4oXW1IptUc="></script>
+<script defer src="capsule.js?v=24" integrity="sha256-0G0OwKpbM4+jCaZ9bFjWZrN7AlLvj52gmz1wswKLxwo="></script>
+<script defer src="share.js?v=24" integrity="sha256-BTM+H8KEFeCzqT2e6ugfDa0HVBxidVzpYj97TPgVViM="></script>
+<script defer src="updates.js?v=24" integrity="sha256-eX93gqucF2T5ribnQSyszJBjwlIBcVpIcA8dMBMyNBc="></script>
+<script defer src="app.js?v=24" integrity="sha256-wM53iNdjIebu0TENrZkxcVNsr9xwxBHlY4HJ2265NCs="></script>
 </head>
 <body>
-<div class="app">
+<div class="app" hidden>
   <header>
     <div class="mark">ДМБ</div>
     <div class="tools">
@@ -102,6 +102,10 @@
     </div>
   </main>
 
+  <aside id="hint" hidden aria-live="polite">
+    <span id="hintText"></span>
+    <button id="hintClose" aria-label="Скрыть подсказки">×</button>
+  </aside>
   <nav class="tabs" role="tablist" id="tabs">
     <span class="ind" id="ind"></span>
     <button role="tab" data-t="timer"><svg viewBox="0 0 24 24"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5M9.5 2.5h5"/></svg>Таймер</button>
@@ -116,7 +120,7 @@
   <input type="date" id="inS">
   <label for="inE">Дата дембеля</label>
   <input type="date" id="inE">
-  <div class="err" id="datesErr"></div>
+  <div class="err" id="datesErr" role="alert"></div>
   <div class="drow">
     <button class="btn" id="datesSave">Сохранить</button>
     <button class="btn ghost" data-close>Отмена</button>
@@ -127,6 +131,9 @@
       <button class="btn ghost" id="exportBtn">Сохранить копию</button>
       <button class="btn ghost" id="importBtn">Восстановить</button>
     </div>
+    <p id="lastExport"></p>
+    <button class="btn ghost" id="undoImport" hidden>Отменить восстановление</button>
+    <div id="backupInfo" role="status"></div>
     <input type="file" id="importFile" accept="application/json,.json" hidden>
   </div>
   <button class="danger" id="resetAll">Сбросить всё: даты и события</button>
@@ -140,7 +147,7 @@
   <input type="text" id="evT" placeholder="Например, присяга или отпуск" maxlength="60">
   <label for="evD">Дата</label>
   <input type="date" id="evD">
-  <div class="err" id="addErr"></div>
+  <div class="err" id="addErr" role="alert"></div>
   <div class="drow">
     <button class="btn" id="evAdd">Добавить</button>
     <button class="btn ghost" data-close>Отмена</button>
@@ -156,6 +163,7 @@
   <div class="muted" id="evCountCap"></div>
   <div class="desc" id="evDesc"></div>
   <div class="origin" id="evOrigin" hidden><div class="olab">Откуда название</div><div id="evOriginT"></div></div>
+    <div id="delErr" role="alert"></div>
     <button class="danger" id="evDel" hidden>Удалить событие</button>
 </dialog>
 
@@ -199,6 +207,6 @@
 <div class="toast" id="toast" role="status"></div>
 
 <!-- Маркер для обнаружения обновления со старых версий (до v18). -->
-<script>/* ДМБ v23: код вынесен в отдельные файлы. */</script>
+<script>/* ДМБ v24: код вынесен в отдельные файлы. */</script>
 </body>
 </html>
