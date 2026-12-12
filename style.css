@@ -124,13 +124,18 @@ dialog.sheet.closing::backdrop{animation:fadeOut var(--exit-time,.26s) ease-in f
   dialog.sheet[open]{animation:popIn .36s var(--ease)}
   dialog.sheet.closing{animation:popOut .22s ease-in forwards}
 }
-.grab{position:sticky;top:0;z-index:1;display:grid;place-items:center;height:40px;
-  margin:-24px -22px 4px;background:var(--bg);touch-action:none;cursor:grab;
+/* Ручка и заголовок занимают отдельные строки и прокручиваются как единый блок. */
+.grab{display:grid;place-items:center;height:40px;
+  margin:0 -22px;touch-action:none;cursor:grab;
   -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .grab::before{content:"";width:36px;height:4px;border-radius:2px;background:var(--line)}
 .dragging .grab{cursor:grabbing}
 #dlgDates.first-run .grab{display:none}
-@media (max-width:639px){dialog.sheet{scroll-padding-top:44px}}
+@media (max-width:639px){
+  dialog.sheet:not(.first-run){padding-top:0;scroll-padding-top:88px}
+  .sheet:not(.first-run) .sheet-top{position:sticky;top:0;z-index:1;background:var(--bg);
+    display:grid;grid-template-columns:minmax(0,1fr);row-gap:8px;padding-bottom:4px}
+}
 @media (min-width:640px){.grab{display:none}}
 .sheet h3{font-size:20px;font-weight:600;margin:0;outline:none}
 .sheet label{display:block;font-size:14px;color:var(--mute);margin:16px 0 6px}
