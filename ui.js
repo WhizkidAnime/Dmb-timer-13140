@@ -79,37 +79,102 @@ function lockBg(on){
   root.classList.toggle('locked',on);
   if(on)app.setAttribute('inert','');else app.removeAttribute('inert');
 }
-function openSheet(d){pauseHint();d.classList.remove('closing');lockBg(true);d.showModal();d.querySelector('h3').focus({preventScroll:true});}
+function openSheet(d){
+  pauseHint();d.classList.remove('closing');lockBg(true);d.showModal();
+  d.scrollTop=0;d.querySelector('h3').focus({preventScroll:true});
+}
+function canDismiss(d){
+  return d.open&&!d.classList.contains('closing')&&(d!==$('dlgDates')||!!S.start);
+}
 function closeSheet(d){
-  if(d===$('dlgDates')&&!S.start)return;
-  if(!d.open||d.classList.contains('closing'))return;
+  if(!canDismiss(d))return;
   if(reduced){d.close();return;}
   d.classList.add('closing');
-  d.addEventListener('animationend',()=>{d.classList.remove('closing');d.close();},{once:true});
+}
+function bindSheetDrag(d){
+  const grip=d.querySelector('.grab');
+  let drag=null;
+  function move(y){
+    d.style.setProperty('--sheet-y',y+'px');
+    d.style.setProperty('--sheet-dim',String(1-Math.max(0,y)/drag.height));
+  }
+  grip.addEventListener('pointerdown',e=>{
+    if(drag||!e.isPrimary||e.button!==0||!canDismiss(d))return;
+    e.preventDefault();
+    grip.setPointerCapture(e.pointerId);
+    // Подхватываем лист в текущей точке, даже во время возврата или открытия.
+    const rect=d.getBoundingClientRect(),transform=getComputedStyle(d).transform;
+    const y=transform==='none'?0:new DOMMatrixReadOnly(transform).m42;
+    const space=rect.top-y-parseFloat(getComputedStyle(root).paddingTop)-12;
+    const up=Math.max(0,Math.min(96,space));
+    // Обратное преобразование сопротивления — без скачка при повторном захвате.
+    const origin=y<0&&up>-y?y*up/(up+y):y;
+    drag={id:e.pointerId,start:e.clientY,origin,height:rect.height,up};
+    d.classList.add('handled','dragging');
+    move(y);
+  });
+  function follow(e){
+    const y=drag.origin+(e.clientY-drag.start);
+    // Вверх — с сопротивлением у безопасной границы, вниз — точно за пальцем.
+    const offset=y<0?drag.up*y/(drag.up-y):Math.min(y,drag.height);
+    move(offset);
+    return offset;
+  }
+  grip.addEventListener('pointermove',e=>{
+    if(drag&&drag.id===e.pointerId)follow(e);
+  });
+  function finish(e){
+    if(!drag||(e&&drag.id!==e.pointerId))return;
+    const {id,height,start}=drag;
+    const y=e?.type==='pointerup'?follow(e):0;
+    drag=null;
+    if(grip.hasPointerCapture(id))grip.releasePointerCapture(id);
+    d.classList.remove('dragging');
+    if(e&&y>=height*.6&&e.clientY-start>12&&canDismiss(d)){
+      d.style.setProperty('--exit-time',Math.max(90,260*(1-y/height))+'ms');
+      closeSheet(d);
+    }else{
+      d.style.removeProperty('--sheet-y');
+      d.style.removeProperty('--sheet-dim');
+    }
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])grip.addEventListener(name,finish);
+  addEventListener('resize',()=>finish());
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)finish();});
+  d.addEventListener('close',()=>{
+    finish();d.classList.remove('handled');
+    for(const key of ['--sheet-y','--sheet-dim','--exit-time'])d.style.removeProperty(key);
+  });
 }
 document.querySelectorAll('dialog.sheet').forEach(d=>{
+  bindSheetDrag(d);
+  d.addEventListener('animationend',e=>{
+    if(e.target!==d||!d.classList.contains('closing')||!['sheetDown','popOut'].includes(e.animationName))return;
+    d.classList.remove('closing');d.close();
+  });
   d.addEventListener('cancel',e=>{e.preventDefault();closeSheet(d);});
   d.addEventListener('close',()=>lockBg(!!document.querySelector('dialog[open]')));
-  // жест по затемнённому фону не должен прокручивать страницу под окном
+  function outside(point){
+    const r=d.getBoundingClientRect();
+    return point.clientX<r.left||point.clientX>r.right||point.clientY<r.top||point.clientY>r.bottom;
+  }
   d.addEventListener('touchmove',e=>{
-    if(e.target!==d)return;
-    const r=d.getBoundingClientRect(),t=e.touches[0];
-    if(t.clientX<r.left||t.clientX>r.right||t.clientY<r.top||t.clientY>r.bottom)e.preventDefault();
+    if(e.target===d&&outside(e.touches[0]))e.preventDefault();
   },{passive:false});
-  d.addEventListener('click',e=>{if(e.target===d)closeSheet(d);});
+  d.addEventListener('click',e=>{if(e.target===d&&outside(e))closeSheet(d);});
   d.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>closeSheet(d));
 });
 
 /* ---------- Тема ---------- */
 const systemTheme=matchMedia('(prefers-color-scheme: dark)');
-// В светлом установленном PWA iOS верхняя системная полоса остаётся белой.
-// Сглаживаем границу только внутри веб-страницы, не меняя цвет статус-бара.
 const iosStandalone=()=>navigator.standalone===true||(
   matchMedia('(display-mode: standalone)').matches&&
   (/iPad|iPhone|iPod/.test(navigator.userAgent)||(/Mac/.test(navigator.platform||'')&&navigator.maxTouchPoints>1)));
 function syncThemeColor(){
   const dark=S.theme==='dark'||(!S.theme&&systemTheme.matches);
-  root.classList.toggle('ios-soft-backdrop',iosStandalone()&&!dark);
+  const standalone=iosStandalone();
+  root.classList.toggle('ios-standalone',standalone);
+  root.classList.toggle('ios-light',standalone&&!dark);
   themeMeta.forEach(m=>{
     if(!m.dataset.orig)m.dataset.orig=m.getAttribute('media')||'';
     if(S.theme){m.removeAttribute('media');m.content=S.theme==='dark'?'#000000':'#ffffff';}

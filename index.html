@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ДМБ</title>
-<meta name="dmb-version" content="27">
+<meta name="dmb-version" content="28">
 <meta name="description" content="Таймер до дембеля: сколько осталось, армейские даты и свои события">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -20,18 +20,18 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600&family=Unbounded:wght@500;700&display=swap" rel="stylesheet">
 <!-- Все файлы лежат в корне; порядок загрузки JS важен. -->
-<link rel="stylesheet" href="style.css?v=27" integrity="sha256-/tzqHG3XCzYKwuhQFxCHsXuncQaXtJNc9SqxEJdw3YI=">
-<link rel="stylesheet" href="animations.css?v=27" integrity="sha256-Vu8SyUwNZf9255p+HSXhwIVZOKAHMI8rbqcKPs6u12E=">
-<script defer src="core.js?v=27" integrity="sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M="></script>
-<script defer src="storage.js?v=27" integrity="sha256-kC70e81FlcWdN+TkyhBlnWAsYl/5D8267JQg2vfcstY="></script>
-<script defer src="ui.js?v=27" integrity="sha256-cHyWCA6m73fLpG86TFGPhQTKeb2HC1p+yfOBMo3vDgI="></script>
-<script defer src="timer.js?v=27" integrity="sha256-zHxhLJVdX1t2a+xk6/sPQoa03A5s3tMS+HXzksuek+U="></script>
-<script defer src="events.js?v=27" integrity="sha256-b/xCTBx5qIfdlr1L/+sD+qLYyl3rUSTvdmIVcC/oPIY="></script>
-<script defer src="celebrations.js?v=27" integrity="sha256-+5vK3koKjSViP5B0Ij1G7TNT/j7dU7Jsyj1vSm0AwO8="></script>
-<script defer src="capsule.js?v=27" integrity="sha256-oQ02yTL+IBhDkuZA09BgZsc/FA5IiXXfXCE+BEngm4w="></script>
-<script defer src="share.js?v=27" integrity="sha256-njYvJBmhI7pFZERNQ2wa8jux/9JlkZs2zxr6B4CjyFw="></script>
-<script defer src="updates.js?v=27" integrity="sha256-eX93gqucF2T5ribnQSyszJBjwlIBcVpIcA8dMBMyNBc="></script>
-<script defer src="app.js?v=27" integrity="sha256-2akIblQRoChrxcOJYWmhmlgdXFZKAt62vdODT3wOe6I="></script>
+<link rel="stylesheet" href="style.css?v=28" integrity="sha256-znA1uA9S+IR2/HskPlBKY7FZOTMDOZQTaLEheKCLgK4=">
+<link rel="stylesheet" href="animations.css?v=28" integrity="sha256-mwQ5A9hfbc7i0R6KaB0vjv3gZCqFWiil5PTjxonxqeI=">
+<script defer src="core.js?v=28" integrity="sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M="></script>
+<script defer src="storage.js?v=28" integrity="sha256-kC70e81FlcWdN+TkyhBlnWAsYl/5D8267JQg2vfcstY="></script>
+<script defer src="ui.js?v=28" integrity="sha256-X9rB8Nli5Q1nmeHhaop06mmQrEgNm4m/O0cssTSBj2I="></script>
+<script defer src="timer.js?v=28" integrity="sha256-zHxhLJVdX1t2a+xk6/sPQoa03A5s3tMS+HXzksuek+U="></script>
+<script defer src="events.js?v=28" integrity="sha256-b/xCTBx5qIfdlr1L/+sD+qLYyl3rUSTvdmIVcC/oPIY="></script>
+<script defer src="celebrations.js?v=28" integrity="sha256-+5vK3koKjSViP5B0Ij1G7TNT/j7dU7Jsyj1vSm0AwO8="></script>
+<script defer src="capsule.js?v=28" integrity="sha256-oQ02yTL+IBhDkuZA09BgZsc/FA5IiXXfXCE+BEngm4w="></script>
+<script defer src="share.js?v=28" integrity="sha256-njYvJBmhI7pFZERNQ2wa8jux/9JlkZs2zxr6B4CjyFw="></script>
+<script defer src="updates.js?v=28" integrity="sha256-eX93gqucF2T5ribnQSyszJBjwlIBcVpIcA8dMBMyNBc="></script>
+<script defer src="app.js?v=28" integrity="sha256-2akIblQRoChrxcOJYWmhmlgdXFZKAt62vdODT3wOe6I="></script>
 </head>
 <body>
 <div class="app" hidden>
@@ -122,6 +122,7 @@
 
 <!-- Даты -->
 <dialog class="sheet" id="dlgDates" aria-labelledby="hDates">
+  <div class="grab" aria-hidden="true"></div>
   <div class="shead"><h3 id="hDates" tabindex="-1">Даты службы</h3><button class="sx" data-close aria-label="Закрыть"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
   <label for="inS">Начало службы</label>
   <input type="text" class="date-field" id="inS" inputmode="numeric" enterkeyhint="next" placeholder="ДД.ММ.ГГГГ" autocomplete="off" maxlength="10" spellcheck="false">
@@ -148,7 +149,7 @@
 
 <!-- Новое событие -->
 <dialog class="sheet" id="dlgAdd" aria-labelledby="hAdd">
-  <div class="grab"></div>
+  <div class="grab" aria-hidden="true"></div>
   <div class="shead"><h3 id="hAdd" tabindex="-1">Своё событие</h3><button class="sx" data-close aria-label="Закрыть"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
   <label for="evT">Название</label>
   <input type="text" id="evT" placeholder="Например, присяга или отпуск" maxlength="60">
@@ -163,7 +164,7 @@
 
 <!-- Карточка события -->
 <dialog class="sheet" id="dlgEv" aria-labelledby="hEv">
-  <div class="grab"></div>
+  <div class="grab" aria-hidden="true"></div>
   <div class="shead"><h3 id="hEv" tabindex="-1"></h3><button class="sx" data-close aria-label="Закрыть"><svg viewBox="0 0 16 16"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
   <div class="meta" id="evMeta"></div>
   <div class="count" id="evCount"></div>
@@ -182,7 +183,7 @@
 
 <!-- Обновление -->
 <dialog class="sheet" id="dlgUpd" aria-labelledby="hUpd">
-  <div class="grab"></div>
+  <div class="grab" aria-hidden="true"></div>
   <h3 id="hUpd" tabindex="-1">Вышло обновление</h3>
   <div class="desc">Новая версия приложения готова. Нажми «Обновить», чтобы применить её. Даты и события сохранятся.</div>
   <div class="drow">
@@ -193,6 +194,7 @@
 
 <!-- Поделиться прогрессом -->
 <dialog class="sheet" id="dlgShare" aria-labelledby="hShare">
+  <div class="grab" aria-hidden="true"></div>
   <div class="shead"><h3 id="hShare" tabindex="-1">Поделиться прогрессом</h3><button type="button" class="sx" data-close aria-label="Закрыть"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></div>
   <div class="share-stage">
     <span class="share-placeholder" id="sharePlaceholder" role="status">Создаю изображение…</span>
@@ -220,6 +222,6 @@
 <div class="toast" id="toast" role="status"></div>
 
 <!-- Маркер для обнаружения обновления со старых версий (до v18). -->
-<script>/* ДМБ v27: код вынесен в отдельные файлы. */</script>
+<script>/* ДМБ v28: код вынесен в отдельные файлы. */</script>
 </body>
 </html>
