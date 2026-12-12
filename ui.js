@@ -15,6 +15,7 @@ function showTab(t,animate){
     if(start&&end)tick(); // сразу актуализируем таймер после скрытой вкладки
     requestAnimationFrame(()=>{movePill();fitBig();capLayout();});
   }
+  if(t==='events'&&timelinePending)renderTL(false);
   if(animate&&dir)animIn($('p-'+t),{transform:'translate3d('+(dir*28)+'px,0,0)'},340);
 }
 tabButtons.forEach(b=>b.onclick=()=>{if(b.dataset.t!==S.tab)showTab(b.dataset.t,true);});

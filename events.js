@@ -56,7 +56,14 @@ function renderChips(){chipButtons.forEach(c=>c.setAttribute('aria-pressed',c.da
 chipButtons.forEach(c=>c.onclick=()=>{if(S.filter===c.dataset.f)return;S.filter=c.dataset.f;save();renderChips();renderTL(true);$('tlScroll').scrollTop=0;});
 $('pastBtn').onclick=()=>{showPast=!showPast;renderTL(true);};
 
+// При запуске на вкладке таймера откладываем создание строк до первого показа.
+let timelinePending=false;
+function refreshTimeline(now){
+  timelinePending=$('p-events').hidden;
+  if(!timelinePending)renderTL(false,undefined,now);
+}
 function renderTL(animate,flashId,now=new Date()){
+  timelinePending=false;
   const ol=$('tl');ol.innerHTML='';
   const shown=[];
   let pastCount=0;
@@ -108,11 +115,12 @@ $('addBtn').onclick=()=>{$('evT').value='';$('evD').value='';$('addErr').textCon
 $('evAdd').onclick=()=>{
   const t=$('evT').value.trim(),d=$('evD').value;
   if(!t||!d){$('addErr').textContent='Укажи название и дату';return;}
-  if(P(d)<start||P(d)>end){$('addErr').textContent='Дата должна быть в пределах службы: '+fd(start)+' – '+fd(end);return;}
+  const date=P(d);
+  if(date<start||date>end){$('addErr').textContent='Дата должна быть в пределах службы: '+fd(start)+' – '+fd(end);return;}
   const id=Date.now().toString(36);
   S.events.push({id,title:t,date:d});save();MSL=milestones();
   if(S.filter!=='all'&&S.filter!=='mine'){S.filter='mine';renderChips();}
-  if(dayDiff(new Date(),P(d))<0)showPast=true;
+  if(dayDiff(new Date(),date)<0)showPast=true;
   closeSheet($('dlgAdd'));
   if(S.tab!=='events')showTab('events',true);
   renderTL(false,id);renderNext();

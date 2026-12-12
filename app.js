@@ -26,8 +26,16 @@ showTab(S.tab,false);
 setup();
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{movePill();fitBig();});
 runIntro();
-setInterval(tick,1000);
+let tickInterval;
+function syncTicker(){
+  clearInterval(tickInterval);
+  if(!document.hidden)tickInterval=setInterval(tick,1000);
+}
+syncTicker();
 // Пересчёт после возврата в приложение (iOS замораживает таймеры в фоне)
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){tick();fitHeight();}});
+document.addEventListener('visibilitychange',()=>{
+  syncTicker();
+  if(!document.hidden){tick();fitHeight();}
+});
 
 initUpdates();

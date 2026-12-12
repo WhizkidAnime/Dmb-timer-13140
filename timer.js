@@ -11,7 +11,11 @@ function movePill(){
 
 function monthsBetween(a,b){
   const at=m=>new Date(a.getFullYear(),a.getMonth()+m,a.getDate(),a.getHours(),a.getMinutes(),a.getSeconds());
-  let m=0;while(at(m+1)<=b)m++;
+  // Начинаем с разницы календарных месяцев. Даты 29–31 могут перейти
+  // в следующий месяц, поэтому сверяем границу с исходным днём и временем.
+  let m=Math.max(0,(b.getFullYear()-a.getFullYear())*12+b.getMonth()-a.getMonth());
+  while(m>0&&at(m)>b)m--;
+  while(at(m+1)<=b)m++;
   const s=at(m),n=at(m+1);
   return{whole:m,frac:m+(b-s)/(n-s),days:Math.floor((b-s)/DAY)};
 }
@@ -21,7 +25,7 @@ function setup(){
   start=P(S.start);end=P(S.end);totalDays=dayDiff(start,end)+1;totalMs=end-start;
   $('sd').textContent=fd(start);$('ed').textContent=fd(end);
   MSL=milestones();celebrationPlan=buildCelebrations(start,end);lastDayKey='';
-  renderTL(false);renderChips();tick(true);movePill();
+  renderChips();tick(true);movePill();
 }
 
 // Единый расчёт длительности для основного числа и прогресса.
@@ -61,6 +65,7 @@ function setBig(txt){
   b.textContent=txt;b.style.setProperty('--len',Math.max(txt.length,2));fitBig();
 }
 
+let servedDays,remainingDays;
 function tick(force=false){
   const now=new Date(),timing=serviceTime(now),{total,done,left}=timing,pct=done/total*100;
   // Не обновляем скрытый таймер каждую секунду. Даты и ближайшее событие
@@ -71,10 +76,20 @@ function tick(force=false){
     setText('cap',h.cap);setText('clock',h.clock);
     setText('pct',pct.toFixed(6).replace('.',',')+' %');
     capUpdate(pct);
-    {const n=Math.floor(done/DAY);setText('served',proshlo(n)+' '+dn(n));}
-    {const n=Math.ceil(left/DAY);setText('leftd',ostalos(n)+' '+dn(n));}
+    const served=Math.floor(done/DAY),remaining=Math.ceil(left/DAY);
+    if(served!==servedDays){
+      servedDays=served;setText('served',proshlo(served)+' '+dn(served));
+    }
+    if(remaining!==remainingDays){
+      remainingDays=remaining;setText('leftd',ostalos(remaining)+' '+dn(remaining));
+    }
   }else{lastPct=pct;}
-  const k=K(now);if(k!==lastDayKey){if(lastDayKey){renderTL(false,undefined,now);}lastDayKey=k;renderNext(now);}
+  const k=K(now);
+  if(k!==lastDayKey){
+    lastDayKey=k;
+    refreshTimeline(now);
+    renderNext(now);
+  }
   checkCelebration(k);
 }
 

@@ -7,16 +7,21 @@ for(let y=CAP_T;y<=CAP_B+0.01;y+=1.1){
 }
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 let capW=0,capShown=0,capFrame=0,capIntro=false,lastPct=0;
+// После округления координат соседние кадры часто имеют одинаковую геометрию.
+let flatX=null,flatEdge=false;
 function capSet(id,o){const e=$(id);for(const k in o)e.setAttribute(k,o[k]);}
 function capDraw(p,amp,phase){
   capShown=clamp(p,0,100);
   if(!capW)return;
-  if(capShown<0.001){$('capWater').setAttribute('d','');$('capEdge').setAttribute('d','');return;}
+  if(capShown<0.001){flatX=null;$('capWater').setAttribute('d','');$('capEdge').setAttribute('d','');return;}
   const L=CAP_PAD,R=capW-CAP_PAD,front=L+(R-L)*capShown/100,pts=[];
   if(amp===0){
-    const x=front.toFixed(2);
+    const x=front.toFixed(2),edge=capShown<99.9;
+    if(x===flatX&&edge===flatEdge)return;
+    flatX=x;flatEdge=edge;
     for(const point of CAP_POINTS)pts.push(x+' '+point.y);
   }else{
+    flatX=null;
     const phase2=phase*1.4;
     for(const point of CAP_POINTS){
       const rip=Math.sin(point.a+phase)+0.28*Math.sin(point.b+phase2);
