@@ -1,54 +1,95 @@
 /* ---------- Этапы ---------- */
 function milestones(){
   const T=dayDiff(start,end),L=[];
-  const add=(t,date,kind,desc,origin)=>{if(date>=start&&date<=end)L.push({t,date,kind,desc,origin});};
+  const add=(key,t,date,kind,desc,origin)=>{if(date>=start&&date<=end)L.push({key:kind+':'+key,t,date,kind,desc,origin});};
   const fs=n=>addD(start,n),be=n=>addD(end,-n);
   for(let m=1;;m++){const d=new Date(start.getFullYear(),start.getMonth()+m,start.getDate());if(d>=end)break;
-    add(m+' '+pl(m,'месяц','месяца','месяцев')+' службы',d,'month','Ровно '+m+' '+pl(m,'месяц','месяца','месяцев')+' с начала службы.');}
-  add('Сто дней службы',fs(100),'trad','Первая сотня дней позади. По традиции в этот день меняют бляху на ремне.');
-  add('Малые топорики',fs(77),'trad','77 дней службы позади. В некоторых списках их называют «звенящие топорики». Малые даты обычно считают от начала службы, большие — до её конца.','Скорее всего, от вида числа: семёрки похожи на топорики.');
-  add('Малые матрёшки',fs(88),'trad','88 дней службы позади. Малые матрёшки считают от начала службы, большие — до дома.','Скорее всего, от вида числа: восьмёрки похожи на матрёшек.');
-  add('Малый заборчик',fs(111),'trad','111 дней службы позади. Большой заборчик будет, когда до дома останется 111 дней.','Скорее всего, от вида числа: три единицы похожи на штакетины забора.');
-  add('Гуси-лебеди',be(222),'trad','222 дня до дома. Эту дату отмечают дважды: когда до дома 222 дня и когда отслужено 222 дня.','Скорее всего, от вида числа: двойки похожи на силуэты плывущих птиц.');
-  add('Гуси-лебеди, отслужено',fs(222),'trad','222 дня службы позади. Вторые гуси-лебеди: первые были, когда до дома оставалось 222 дня.','Скорее всего, от вида числа: двойки похожи на силуэты плывущих птиц.');
-  add('Четверть службы',fs(Math.round(T*.25)),'trad','Позади четверть срока.');
-  add('300 дней до дома',be(300),'trad','Обратный отсчёт пошёл на сотни.');
-  add('Малая розетка',be(220),'trad','220 дней до дома. У розеток счёт наоборот, чем у заборчиков: малая считается до дома, большая от начала службы. В некоторых списках малую розетку отмечают за 200 дней.','Скорее всего, от напряжения в бытовой розетке: 220 вольт.');
-  add('200 дней до дома',be(200),'trad','Осталось двести дней.');
-  add('Экватор',fs(Math.round(T*.5)),'trad','Половина службы позади.','Как пересечение экватора: середина пути.');
-  add('200 дней службы',fs(200),'trad','Двести дней службы позади.');
-  add('Большая розетка',fs(220),'trad','220 дней службы позади. Малая розетка была, когда до дома оставалось 220 дней.','Скорее всего, от напряжения в бытовой розетке: 220 вольт.');
-  add('Три четверти службы',fs(Math.round(T*.75)),'trad','Осталась последняя четверть.');
-  add('Большой заборчик',be(111),'trad','111 дней до дома. Малый заборчик был на 111-й день службы.','Скорее всего, от вида числа: три единицы похожи на штакетины забора.');
-  add('Большие матрёшки',be(88),'trad','88 дней до дома.','Скорее всего, от вида числа: восьмёрки похожи на матрёшек.');
-  add('Большие топорики',be(77),'trad','77 дней до дома.','Скорее всего, от вида числа: семёрки похожи на топорики.');
-  add('Сто дней до дома',be(100),'trad','Стодневка, одна из главных армейских дат. По традиции дембеля с этого времени отказываются от масла.','Классическая стодневка — «сто дней до приказа»: за 100 дней до приказа министра обороны об увольнении. Здесь она посчитана как 100 дней до даты дембеля, потому что дата приказа приложению неизвестна.');
-  add('300 дней службы',fs(300),'trad','Триста дней службы позади.');
-  add('Полтинник',be(50),'trad','50 дней до дома. По армейской присказке пора ставить водку в холодильник.','«Полтинник» в разговорной речи — пятьдесят.');
-  add('30 дней до дома',be(30),'trad','До дембеля осталось ровно 30 дней.');
-  add('Дембельская пачка',be(20),'trad','20 дней до дома. Пачку сигарет подписывают по дням и выкуривают по одной за вечер, чтобы последняя пришлась на день дембеля. Некурящие делают то же с коробкой конфет. Иногда такую пачку дембелю оформляют младшие сослуживцы.','В пачке 20 сигарет, по одной на каждый оставшийся день.');
-  add('Космос',be(10),'trad','10 дней до дома.','Возможно, отсылка к обратному отсчёту перед стартом ракеты: 10, 9, 8…');
-  add('Неделя до дома',be(7),'trad','Последняя неделя.');
+    add(m,m+' '+pl(m,'месяц','месяца','месяцев')+' службы',d,'month','Ровно '+m+' '+pl(m,'месяц','месяца','месяцев')+' с начала службы.');}
+  add('served100','Сто дней службы',fs(100),'trad','Первая сотня дней позади. По традиции в этот день меняют бляху на ремне.');
+  add('axes77','Малые топорики',fs(77),'trad','77 дней службы позади. В некоторых списках их называют «звенящие топорики». Малые даты обычно считают от начала службы, большие — до её конца.','Скорее всего, от вида числа: семёрки похожи на топорики.');
+  add('dolls88','Малые матрёшки',fs(88),'trad','88 дней службы позади. Малые матрёшки считают от начала службы, большие — до дома.','Скорее всего, от вида числа: восьмёрки похожи на матрёшек.');
+  add('fence111','Малый заборчик',fs(111),'trad','111 дней службы позади. Большой заборчик будет, когда до дома останется 111 дней.','Скорее всего, от вида числа: три единицы похожи на штакетины забора.');
+  add('geese-left','Гуси-лебеди',be(222),'trad','222 дня до дома. Эту дату отмечают дважды: когда до дома 222 дня и когда отслужено 222 дня.','Скорее всего, от вида числа: двойки похожи на силуэты плывущих птиц.');
+  add('geese-done','Гуси-лебеди, отслужено',fs(222),'trad','222 дня службы позади. Вторые гуси-лебеди: первые были, когда до дома оставалось 222 дня.','Скорее всего, от вида числа: двойки похожи на силуэты плывущих птиц.');
+  add('quarter','Четверть службы',fs(Math.round(T*.25)),'trad','Позади четверть срока.');
+  add('left300','300 дней до дома',be(300),'trad','Обратный отсчёт пошёл на сотни.');
+  add('socket220','Малая розетка',be(220),'trad','220 дней до дома. У розеток счёт наоборот, чем у заборчиков: малая считается до дома, большая от начала службы. В некоторых списках малую розетку отмечают за 200 дней.','Скорее всего, от напряжения в бытовой розетке: 220 вольт.');
+  add('left200','200 дней до дома',be(200),'trad','Осталось двести дней.');
+  add('half','Экватор',fs(Math.round(T*.5)),'trad','Половина службы позади.','Как пересечение экватора: середина пути.');
+  add('served200','200 дней службы',fs(200),'trad','Двести дней службы позади.');
+  add('socket220-done','Большая розетка',fs(220),'trad','220 дней службы позади. Малая розетка была, когда до дома оставалось 220 дней.','Скорее всего, от напряжения в бытовой розетке: 220 вольт.');
+  add('three-quarters','Три четверти службы',fs(Math.round(T*.75)),'trad','Осталась последняя четверть.');
+  add('fence111-left','Большой заборчик',be(111),'trad','111 дней до дома. Малый заборчик был на 111-й день службы.','Скорее всего, от вида числа: три единицы похожи на штакетины забора.');
+  add('dolls88-left','Большие матрёшки',be(88),'trad','88 дней до дома.','Скорее всего, от вида числа: восьмёрки похожи на матрёшек.');
+  add('axes77-left','Большие топорики',be(77),'trad','77 дней до дома.','Скорее всего, от вида числа: семёрки похожи на топорики.');
+  add('left100','Сто дней до дома',be(100),'trad','Стодневка, одна из главных армейских дат. По традиции дембеля с этого времени отказываются от масла.','Классическая стодневка — «сто дней до приказа»: за 100 дней до приказа министра обороны об увольнении. Здесь она посчитана как 100 дней до даты дембеля, потому что дата приказа приложению неизвестна.');
+  add('served300','300 дней службы',fs(300),'trad','Триста дней службы позади.');
+  add('left50','Полтинник',be(50),'trad','50 дней до дома. По армейской присказке пора ставить водку в холодильник.','«Полтинник» в разговорной речи — пятьдесят.');
+  add('left30','30 дней до дома',be(30),'trad','До дембеля осталось ровно 30 дней.');
+  add('pack','Дембельская пачка',be(20),'trad','20 дней до дома. Пачку сигарет подписывают по дням и выкуривают по одной за вечер, чтобы последняя пришлась на день дембеля. Некурящие делают то же с коробкой конфет. Иногда такую пачку дембелю оформляют младшие сослуживцы.','В пачке 20 сигарет, по одной на каждый оставшийся день.');
+  add('space','Космос',be(10),'trad','10 дней до дома.','Возможно, отсылка к обратному отсчёту перед стартом ракеты: 10, 9, 8…');
+  add('week','Неделя до дома',be(7),'trad','Последняя неделя.');
   const SV='Три последних дня — три сигнала светофора: красный за 3 дня, жёлтый за 2, зелёный за 1. Зелёный значит, что дорога домой открыта.';
-  add('Светофор: красный',be(3),'trad','3 дня до дома.',SV);
-  add('Светофор: жёлтый',be(2),'trad','2 дня до дома.',SV);
-  add('Светофор: зелёный',be(1),'trad','Последний день. Завтра домой.',SV);
-  for(let y=start.getFullYear()+1;y<=end.getFullYear();y++){const d=new Date(y,0,1);if(d>start&&d<end)add('Новый год '+y,d,'trad','Новый год в армии.');}
-  add('Дембель',end,'trad','Служба окончена. Домой.');
-  S.events.forEach(e=>{if(e.date>=S.start&&e.date<=S.end)L.push({t:e.title,date:P(e.date),kind:'mine',id:e.id,desc:'Твоё событие.'});});
+  add('red','Светофор: красный',be(3),'trad','3 дня до дома.',SV);
+  add('yellow','Светофор: жёлтый',be(2),'trad','2 дня до дома.',SV);
+  add('green','Светофор: зелёный',be(1),'trad','Последний день. Завтра домой.',SV);
+  for(let y=start.getFullYear()+1;y<=end.getFullYear();y++){const d=new Date(y,0,1);if(d>start&&d<end)add('year-'+y,'Новый год '+y,d,'trad','Новый год в армии.');}
+  add('end','Дембель',end,'trad','Служба окончена. Домой.');
+  S.events.forEach(e=>{if(e.date>=S.start&&e.date<=S.end)L.push({key:'mine:'+e.id,t:e.title,date:P(e.date),kind:'mine',id:e.id,desc:'Твоё событие.'});});
   return L.sort((a,b)=>a.date-b.date||(a.kind==='month')-(b.kind==='month'));
 }
 
+// Для личных событий используем ID, для расчётных — постоянный ключ.
+function pinned(m){return !!S.pins?.includes(m.key);}
+function activePins(now){
+  return (S.pins||[]).map(key=>MSL.find(m=>m.key===key))
+    .filter(m=>m&&dayDiff(now,m.date)>=0);
+}
+function pinIcon(){
+  const icon=makeEl('span','pin-icon');
+  icon.setAttribute('aria-label','Закреплено');
+  icon.setAttribute('role','img');
+  return icon;
+}
+function eventTiming(m,now){
+  const sec=Math.max(0,Math.ceil((m.date-now)/1000));
+  const days=Math.floor(sec/86400),hours=Math.floor(sec/3600)%24;
+  const clock=p2(hours)+':'+mmss(sec*1000);
+  return {days,clock,short:!sec?'Сегодня':days?days+' д '+hours+' ч':clock};
+}
+let pinnedRows=[];
 function renderNext(now=new Date()){
-  const c=$('nextCard');
-  let diff,n;
-  for(const m of MSL){diff=dayDiff(now,m.date);if(diff>=0){n=m;break;}}
-  if(!n){c.hidden=true;return;}
-  c.hidden=false;c.innerHTML='';
-  const sm=makeEl('small',null,'Следующее событие');
-  const row=makeEl('div','nrow');
-  row.append(makeEl('strong',null,n.t),makeEl('span','r',rel(diff)));
-  c.append(sm,row);c.onclick=()=>openEvent(n);
+  const c=$('nextCard'),list=$('pinnedRows'),pins=activePins(now);
+  const next=MSL.find(m=>dayDiff(now,m.date)>=0);
+  pinnedRows=[];
+  c.replaceChildren();list.replaceChildren();
+  $('homeEvents').hidden=c.hidden=!next;
+  list.hidden=true;
+  $('p-timer').classList.toggle('has-pins',pins.length>0);
+  if(!next)return;
+  const heading=makeEl('small',null,'Следующее событие');
+  const row=makeEl('div','nrow'),when=makeEl('span','r');
+  if(pins.includes(next)){
+    heading.appendChild(pinIcon());
+    pinnedRows.push({event:next,when});
+  }else when.textContent=rel(dayDiff(now,next.date));
+  row.append(makeEl('strong',null,next.t),when);
+  c.append(heading,row);c.onclick=()=>openEvent(next);
+  for(const event of pins){
+    if(event===next)continue;
+    const button=makeEl('button','pin-row'),when=makeEl('span','pin-time');
+    button.append(pinIcon(),makeEl('span','pin-name',event.t),when);
+    button.onclick=()=>openEvent(event);
+    list.appendChild(button);list.hidden=false;
+    pinnedRows.push({event,when});
+  }
+  updatePins(now);
+}
+function updatePins(now){
+  for(const {event,when} of pinnedRows){
+    const text=eventTiming(event,now).short;
+    if(when.textContent!==text)when.textContent=text;
+  }
 }
 
 /* ---------- События ---------- */
@@ -87,6 +128,7 @@ function renderTL(animate,flashId,now=new Date()){
     const b=makeEl('button','row');
     const t=makeEl('div','t',m.t),d=makeEl('div','d',fd(m.date));
     const s=makeEl('div','s',diff<0?'позади':rel(diff));
+    if(pinned(m)&&diff>=0)t.prepend(pinIcon());
     b.append(t,d,s);b.onclick=()=>openEvent(m);
     li.appendChild(b);fragment.appendChild(li);
   });
@@ -95,20 +137,54 @@ function renderTL(animate,flashId,now=new Date()){
 }
 
 let curEv=null;
+function refreshEvent(now){
+  const m=curEv,diff=dayDiff(now,m.date),tracked=diff>=0&&pinned(m);
+  const full=!tracked&&diff>=0&&activePins(now).length>=MAX_PINS;
+  $('evPin').hidden=diff<0||full;
+  $('pinLimit').hidden=!full;
+  $('evProgress').hidden=!tracked;
+  $('evCount').classList.toggle('compact',tracked||diff===0);
+  setText('evPin',tracked?'Открепить':'Закрепить на главном экране');
+  if(tracked)updateEventTimer(now);
+  else{
+    setText('evCount',diff===0?'Сегодня':nf.format(Math.abs(diff)));
+    setText('evCountCap',diff===0?'':diff>0?pl(diff,'день','дня','дней')+(isOne(diff)?' остался':' осталось'):pl(-diff,'день','дня','дней')+' назад');
+  }
+}
+function updateEventTimer(now){
+  const {days,clock}=eventTiming(curEv,now),date=curEv.date;
+  const pct=now>=date?100:now<=start?0:Math.min(99.99,(now-start)/(date-start)*100);
+  setText('evCount',now>=date?'Сегодня':days?nf.format(days):clock);
+  setText('evCountCap',now>=date?'':days?pl(days,'день','дня','дней')+' и '+clock+' до события':'до события');
+  const percent=pct.toFixed(2),width=Number(percent)+'%';
+  if($('evFill').style.width!==width)$('evFill').style.width=width;
+  setText('evPercent',percent.replace('.',',')+' %');
+}
 function openEvent(m){
-  setText('delErr','');curEv=m;const diff=dayDiff(new Date(),m.date);
+  setText('delErr','');curEv=m;
   $('hEv').textContent=m.t;
   $('evMeta').textContent=fd(m.date)+', день '+(dayDiff(start,m.date)+1)+' из '+totalDays;
-  $('evCount').textContent=diff===0?'Сегодня':nf.format(Math.abs(diff));
-  $('evCountCap').textContent=diff===0?'':diff>0?pl(diff,'день','дня','дней')+(isOne(diff)?' остался':' осталось'):pl(-diff,'день','дня','дней')+' назад';
+  refreshEvent(new Date());
   $('evDesc').textContent=m.desc||'';
   $('evOrigin').hidden=!m.origin;$('evOriginT').textContent=m.origin||'';
   $('evDel').hidden=!m.id;$('evDel').classList.remove('armed');$('evDel').textContent='Удалить событие';
   openSheet($('dlgEv'));
 }
+$('evPin').onclick=()=>{
+  const now=new Date(),key=curEv.key,keys=activePins(now).map(m=>m.key);
+  const remove=keys.includes(key);
+  if(dayDiff(now,curEv.date)<0||(!remove&&keys.length>=MAX_PINS)){refreshEvent(now);return;}
+  const pins=remove?keys.filter(k=>k!==key):[...keys,key];
+  if(!commit({...S,pins},'edit','delErr'))return;
+  setText('delErr','');
+  $('evDel').classList.remove('armed');setText('evDel','Удалить событие');
+  refreshEvent(now);renderNext(now);refreshTimeline(now);
+};
 $('evDel').onclick=()=>{const b=$('evDel');
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Нажми ещё раз, чтобы удалить';return;}
-  if(!commit({...S,events:S.events.filter(e=>e.id!==curEv.id)},'edit','delErr'))return;
+  const next={...S,events:S.events.filter(e=>e.id!==curEv.id)};
+  if(S.pins)next.pins=S.pins.filter(key=>key!==curEv.key);
+  if(!commit(next,'edit','delErr'))return;
   MSL=milestones();renderTL(false);renderNext();
   closeSheet($('dlgEv'));toast('Событие удалено');};
 
@@ -119,7 +195,9 @@ $('evAdd').onclick=()=>{
   if(!d){setText('addErr','Проверь дату события. Формат ДД.ММ.ГГГГ.');return;}
   const date=P(d);
   if(date<start||date>end){$('addErr').textContent='Дата должна быть в пределах службы: '+fd(start)+' – '+fd(end);return;}
-  const id=Date.now().toString(36);
+  const stamp=Date.now().toString(36);
+  let id=stamp,seq=0;
+  while(S.events.some(e=>e.id===id))id=stamp+'-'+(++seq);
   const filter=S.filter==='all'?'all':'mine';
   if(!commit({...S,filter,events:[...S.events,{id,title:t,date:d}]},'edit','addErr'))return;
   MSL=milestones();renderChips();

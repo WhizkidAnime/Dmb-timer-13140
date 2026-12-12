@@ -239,3 +239,37 @@ html.ios-soft-backdrop dialog::backdrop{
   #p-timer[data-stage] .big{font-size:min(14vh,calc(min(92vw,520px) / (var(--len,3) * .86)))}
   #p-timer[data-stage] .cap{margin-top:8px}
 }
+
+/* Ближайшее событие и закрепления образуют одну карточку. */
+#homeEvents{flex:none;background:var(--soft);border-radius:14px;min-width:0}
+#homeEvents .nextcard{background:none}
+.nextcard strong{overflow-wrap:anywhere}
+.has-pins .nextcard strong,.pin-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}
+.pin-icon{display:inline-block;flex:none;width:15px;height:15px;background:var(--mute);vertical-align:-2px;
+  --pin:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath transform='rotate(40 12 12)' d='M7 2h10a1.5 1.5 0 0 1 0 3h-1v6l3 3v2h-6v5l-1 2-1-2v-5H5v-2l3-3V5H7a1.5 1.5 0 0 1 0-3Z'/%3E%3C/svg%3E");
+  -webkit-mask:var(--pin) center/contain no-repeat;mask:var(--pin) center/contain no-repeat}
+.nextcard .pin-icon{margin-left:6px}
+.tl .pin-icon{margin-right:6px}
+#pinnedRows{margin:0 16px}
+.pin-row{width:100%;display:flex;align-items:center;gap:8px;min-height:44px;
+  border:0;border-top:1px solid var(--line);background:none;padding:6px 0;text-align:left;cursor:pointer}
+.pin-name{font-weight:500;font-size:15px}
+.pin-time{flex:none;margin-left:auto;font-variant-numeric:tabular-nums;font-size:14px;white-space:nowrap}
+#p-timer.has-pins .hero{flex:1 0 auto}
+#p-timer.has-pins{gap:10px}
+#p-timer.has-pins .big{font-size:min(9rem,16vh,calc(min(92vw,520px) / (var(--len,3) * .86)))}
+@media (max-height:740px){
+  #p-timer.has-pins .big{font-size:min(12vh,calc(min(92vw,520px) / (var(--len,3) * .86)))}
+  #p-timer.has-pins .cap{margin-top:6px}
+  #p-timer.has-pins{gap:8px}
+}
+#hEv{overflow-wrap:anywhere;min-width:0}
+#dlgEv .count.compact{font-size:clamp(28px,9vw,44px);font-variant-numeric:tabular-nums}
+#evCountCap{font-variant-numeric:tabular-nums}
+#evProgress{margin-top:17px}
+.event-meter{height:12px;border-radius:999px;background:var(--ce2);overflow:hidden}
+#evFill{display:block;height:100%;border-radius:inherit;background:linear-gradient(110deg,var(--cw1),var(--cw3) 68%,var(--cw4))}
+.event-scale{margin-top:7px;display:flex;align-items:baseline;justify-content:space-between;gap:8px;color:var(--mute);font-size:13px}
+#evPercent{white-space:nowrap;font-variant-numeric:tabular-nums}
+#evPin{margin-top:18px}
+#pinLimit{font-size:14px;margin:16px 0 0}

@@ -186,6 +186,10 @@ function tick(force=false){
     renderFinish(now);
     refreshTimeline(now);
     renderNext(now);
+    if($('dlgEv').open)refreshEvent(now);
+  }else if(!document.hidden){
+    if(pinnedRows.length&&!$('p-timer').hidden)updatePins(now);
+    if($('dlgEv').open&&!$('evProgress').hidden)updateEventTimer(now);
   }
   // В последнюю минуту не открываем новое окно поверх отсчёта.
   // Уже открытое поздравление остаётся до нажатия «Продолжить».

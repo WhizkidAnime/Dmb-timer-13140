@@ -1,20 +1,20 @@
 // Офлайн-кэш ДМБ. Для нового релиза обновляются номер версии и контрольные суммы CORE.
-const VERSION = '26';
+const VERSION = '27';
 const CACHE = 'dmb-v' + VERSION;
 const CORE = {
-  "index.html": "sha256-wXd0bOgISE3kR9hfNOCaXcunuxeUGCREAdftrYmaDSE=",
-  "style.css?v=26": "sha256-g+erJuSkOuItFwxEMWqLOU7nlhYWYg7uzz5JfwfP5Is=",
-  "animations.css?v=26": "sha256-Vu8SyUwNZf9255p+HSXhwIVZOKAHMI8rbqcKPs6u12E=",
-  "core.js?v=26": "sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M=",
-  "storage.js?v=26": "sha256-m6YGvnEN++AyrFaHiVGaptOOaHbTaBir2Jw7Z81iYW0=",
-  "ui.js?v=26": "sha256-cHyWCA6m73fLpG86TFGPhQTKeb2HC1p+yfOBMo3vDgI=",
-  "timer.js?v=26": "sha256-7jPFtakLfZKWY57VuxsInxem1nEeXQyssd+bQcXf1cE=",
-  "events.js?v=26": "sha256-UoUVw9a7io+hL4W/FZYh+8mCV77RxllEUiUljfk2Vs8=",
-  "celebrations.js?v=26": "sha256-+5vK3koKjSViP5B0Ij1G7TNT/j7dU7Jsyj1vSm0AwO8=",
-  "capsule.js?v=26": "sha256-oQ02yTL+IBhDkuZA09BgZsc/FA5IiXXfXCE+BEngm4w=",
-  "share.js?v=26": "sha256-njYvJBmhI7pFZERNQ2wa8jux/9JlkZs2zxr6B4CjyFw=",
-  "updates.js?v=26": "sha256-eX93gqucF2T5ribnQSyszJBjwlIBcVpIcA8dMBMyNBc=",
-  "app.js?v=26": "sha256-2akIblQRoChrxcOJYWmhmlgdXFZKAt62vdODT3wOe6I="
+  "index.html": "sha256-qeK6DxzERd2zWNpT26PW37NrkkHZE6DEVKGq2Uw1irQ=",
+  "style.css?v=27": "sha256-/tzqHG3XCzYKwuhQFxCHsXuncQaXtJNc9SqxEJdw3YI=",
+  "animations.css?v=27": "sha256-Vu8SyUwNZf9255p+HSXhwIVZOKAHMI8rbqcKPs6u12E=",
+  "core.js?v=27": "sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M=",
+  "storage.js?v=27": "sha256-kC70e81FlcWdN+TkyhBlnWAsYl/5D8267JQg2vfcstY=",
+  "ui.js?v=27": "sha256-cHyWCA6m73fLpG86TFGPhQTKeb2HC1p+yfOBMo3vDgI=",
+  "timer.js?v=27": "sha256-zHxhLJVdX1t2a+xk6/sPQoa03A5s3tMS+HXzksuek+U=",
+  "events.js?v=27": "sha256-b/xCTBx5qIfdlr1L/+sD+qLYyl3rUSTvdmIVcC/oPIY=",
+  "celebrations.js?v=27": "sha256-+5vK3koKjSViP5B0Ij1G7TNT/j7dU7Jsyj1vSm0AwO8=",
+  "capsule.js?v=27": "sha256-oQ02yTL+IBhDkuZA09BgZsc/FA5IiXXfXCE+BEngm4w=",
+  "share.js?v=27": "sha256-njYvJBmhI7pFZERNQ2wa8jux/9JlkZs2zxr6B4CjyFw=",
+  "updates.js?v=27": "sha256-eX93gqucF2T5ribnQSyszJBjwlIBcVpIcA8dMBMyNBc=",
+  "app.js?v=27": "sha256-2akIblQRoChrxcOJYWmhmlgdXFZKAt62vdODT3wOe6I="
 };
 const ROOT = new URL('./', self.location.href).href;
 const INDEX = new URL('index.html', ROOT).href;

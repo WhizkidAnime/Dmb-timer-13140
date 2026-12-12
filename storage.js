@@ -1,5 +1,6 @@
 // Ключ и формат копий v1 сохраняются. Служебные снимки не попадают в экспорт.
 const KEY='dmb:v1',PREV_KEY=KEY+':previous',UNDO_KEY=KEY+':before-import',EXPORT_KEY=KEY+':export';
+const MAX_PINS=2;
 const DEF={start:'',end:'',events:[],unit:'days',mode:'left',theme:null,filter:'all',tab:'timer'};
 const choices={unit:['days','weeks','months','hours','pct'],mode:['left','done'],
   theme:[null,'light','dark'],filter:['all','month','trad','mine'],tab:['timer','events']};
@@ -20,6 +21,12 @@ function checkedState(raw){
     if(typeof e.id!=='string'||!e.id.trim()||ids.has(e.id))return null;
     ids.add(e.id);
     state.events.push({id:e.id,title:e.title,date:e.date});
+  }
+  // В старых копиях v1 закреплений нет. Метки не заменяют сами события.
+  if(Array.isArray(raw.pins)){
+    const pins=raw.pins.filter(key=>typeof key==='string'&&
+      (key.startsWith('mine:')?ids.has(key.slice(5)):/^(trad:[a-z0-9-]+|month:\d+)$/.test(key)));
+    state.pins=[...new Set(pins)].slice(0,MAX_PINS);
   }
   return state;
 }
