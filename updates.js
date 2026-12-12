@@ -2,7 +2,9 @@
 // При выпуске новой версии меняются dmb-version в index.html и CACHE в sw.js.
 const APP_VERSION=document.querySelector('meta[name="dmb-version"]').content;
 const canUseSW='serviceWorker' in navigator&&window.isSecureContext;
-let lastChk=0,updShown=false,pendingVersion=null,dismissedVersion=null,checkingUpdate=false,swPending=false;
+const updateDescription=$('dlgUpd').querySelector('.desc').textContent;
+const deferredKey=KEY+':deferred-update';
+let lastChk=0,updShown=false,pendingVersion=null,checkingUpdate=false,swPending=false;
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 
 async function checkUpdate(force){
@@ -17,17 +19,24 @@ async function checkUpdate(force){
     const doc=new DOMParser().parseFromString(await r.text(),'text/html');
     if(!doc.querySelector('meta[name="apple-mobile-web-app-title"]'))return;
     const version=doc.querySelector('meta[name="dmb-version"]')?.content;
-    if(!version||!/^\d+$/.test(version)||Number(version)<=Number(APP_VERSION)||version===dismissedVersion)return;
-    showUpdate(version);
+    if(!version||!/^\d+$/.test(version)||Number(version)<=Number(APP_VERSION)||Number(version)<=Number(pendingVersion))return;
+    if(updShown)return;
+    pendingVersion=version;
+    showUpdate();
   }catch(e){}finally{checkingUpdate=false;}
 }
-function showUpdate(version){
-  updShown=true;pendingVersion=version;
-  if(document.querySelector('dialog[open]')){setTimeout(()=>showUpdate(version),3000);return;}
-  $('dlgUpd').querySelector('.desc').textContent='Новая версия приложения готова. Нажми «Обновить», чтобы применить её. Даты и события сохранятся.';
+function showUpdate(){
+  updShown=true;
+  if(document.querySelector('dialog[open]')){setTimeout(showUpdate,3000);return;}
+  $('dlgUpd').querySelector('.desc').textContent=updateDescription;
   openSheet($('dlgUpd'));
 }
-$('dlgUpd').addEventListener('close',()=>{updShown=false;dismissedVersion=pendingVersion;});
+$('updBtn').onclick=showUpdate;
+$('dlgUpd').addEventListener('close',()=>{
+  updShown=false;
+  $('updBtn').hidden=false;
+  writeLocal(deferredKey,pendingVersion);
+});
 
 // Запрашиваем версию именно активного Service Worker, а не только наличие кэша.
 function installedVersion(){
@@ -53,9 +62,13 @@ async function waitForVersion(version){
 $('updOk').onclick=async()=>{
   const b=$('updOk');b.disabled=true;b.textContent='Обновляю…';
   try{
-    if(!canUseSW){location.reload();return;}
     const version=pendingVersion;
-    if(Number(await installedVersion())>=Number(version)){location.reload();return;}
+    if(canUseSW&&Number(await installedVersion())>=Number(version)){location.reload();return;}
+    if(navigator.onLine===false){
+      $('dlgUpd').querySelector('.desc').textContent='Для загрузки обновления подключись к интернету и попробуй ещё раз.';
+      b.disabled=false;b.textContent='Обновить';return;
+    }
+    if(!canUseSW){location.reload();return;}
     // update() может завершиться раньше установки. Ждём активации полной версии.
     const update=(async()=>{
       const reg=await navigator.serviceWorker.register('sw.js',{updateViaCache:'none'});
@@ -82,6 +95,12 @@ async function prepareOffline(){
   finally{swPending=false;}
 }
 function initUpdates(){
+  // Сравниваем с открытой страницей: новый кэш может быть уже активен в фоне.
+  const deferred=readLocal(deferredKey);
+  if(deferred&&/^\d+$/.test(deferred)&&Number(deferred)>Number(APP_VERSION)){
+    pendingVersion=deferred;
+    $('updBtn').hidden=false;
+  }else if(deferred!==null)writeLocal(deferredKey,null);
   if(document.readyState==='complete')setTimeout(()=>checkUpdate(true),2500);
   else addEventListener('load',()=>setTimeout(()=>checkUpdate(true),2500),{once:true});
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkUpdate();});
