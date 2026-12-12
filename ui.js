@@ -52,7 +52,7 @@ function swapHero(delay=0){
 
 /* ---------- Вкладки ---------- */
 const TABS=['timer','events'];
-function showTab(t,animate){
+function showTab(t,animate,initial=false){
   interruptSwipe();
   const prev=S.tab, i=TABS.indexOf(t), dir=Math.sign(i-TABS.indexOf(prev));
   if(t!==prev&&!preference({tab:t}))return;
@@ -60,8 +60,8 @@ function showTab(t,animate){
   TABS.forEach(x=>{$('p-'+x).hidden=x!==t;});
   tabButtons.forEach(b=>b.setAttribute('aria-selected',b.dataset.t===t));
   $('ind').style.transform='translateX('+(i*100)+'%)';
+  if(initial||t==='timer')tick(initial);
   if(t==='timer'){
-    if(start&&end)tick(); // сразу актуализируем таймер после скрытой вкладки
     requestAnimationFrame(()=>{movePill();fitBig();capLayout();});
   }
   if(t==='events'&&timelinePending)renderTL(false);

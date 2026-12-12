@@ -1,26 +1,26 @@
 // Офлайн-кэш ДМБ. Для нового релиза обновляются номер версии и контрольные суммы CORE.
-const VERSION = '32';
+const VERSION = '33';
 const CACHE = 'dmb-v' + VERSION;
 const CORE = {
-  "index.html": "sha256-Vgh5NVPutwYq4pg6O9EszBC1zLLQk+3T2Z8NB9po5bs=",
-  "fonts.css?v=32": "sha256-dFAsoA4QNC02lUJBOrmG2eNfczidmz+ykI+/yPLVRJA=",
-  "style.css?v=32": "sha256-KOUGPxm6vOQMAfSHA62YYfla/uqI1qvJ6qFdBqaSyHM=",
-  "animations.css?v=32": "sha256-GNKeT2alYy0lJRpAAboXx9oaD0Z31+9+t0HPt8LYvp8=",
-  "core.js?v=32": "sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M=",
-  "storage.js?v=32": "sha256-kC70e81FlcWdN+TkyhBlnWAsYl/5D8267JQg2vfcstY=",
-  "ui.js?v=32": "sha256-91teTq4VvquIhb8j2dTBnjPIRuwZzkVMmNO7N3wB3OI=",
-  "timer.js?v=32": "sha256-kMS8Ogpb1tL1f7JtLNQ4tKQvHbjWOJbRrCjK1ZQE4EQ=",
-  "events.js?v=32": "sha256-jJZzYFRiBd0+4pM1g5Ax21G9JJdFRurRrsM2fm5K4IM=",
-  "celebrations.js?v=32": "sha256-+5vK3koKjSViP5B0Ij1G7TNT/j7dU7Jsyj1vSm0AwO8=",
-  "capsule.js?v=32": "sha256-oQ02yTL+IBhDkuZA09BgZsc/FA5IiXXfXCE+BEngm4w=",
-  "share.js?v=32": "sha256-njYvJBmhI7pFZERNQ2wa8jux/9JlkZs2zxr6B4CjyFw=",
-  "updates.js?v=32": "sha256-lK1g9gJuX6IVZoQUdcgr94J4qJBd6RH1hZlh/CiGBGI=",
-  "app.js?v=32": "sha256-2akIblQRoChrxcOJYWmhmlgdXFZKAt62vdODT3wOe6I="
+  "index.html": "sha256-xGv9Q9jWNvCl7DUCg/f9KbjI7EHjgQB34kLXDYL99Rc=",
+  "fonts.css?v=33": "sha256-dFAsoA4QNC02lUJBOrmG2eNfczidmz+ykI+/yPLVRJA=",
+  "style.css?v=33": "sha256-KOUGPxm6vOQMAfSHA62YYfla/uqI1qvJ6qFdBqaSyHM=",
+  "animations.css?v=33": "sha256-GNKeT2alYy0lJRpAAboXx9oaD0Z31+9+t0HPt8LYvp8=",
+  "core.js?v=33": "sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M=",
+  "storage.js?v=33": "sha256-kC70e81FlcWdN+TkyhBlnWAsYl/5D8267JQg2vfcstY=",
+  "ui.js?v=33": "sha256-x1QhCyK4OQEVaLcTS7/tkNrJLiS8lJk32gsP/78pb88=",
+  "timer.js?v=33": "sha256-Ud0xokqu70rXlOHoz1eBF9TmlGbMWJEvqCbmgFrnQfg=",
+  "events.js?v=33": "sha256-q7Zo8UvEKHCR6dM4X96mCzDOSy5c56yS05ORJeRjxkM=",
+  "celebrations.js?v=33": "sha256-+5vK3koKjSViP5B0Ij1G7TNT/j7dU7Jsyj1vSm0AwO8=",
+  "capsule.js?v=33": "sha256-R5XWnnEROtfTwiqAbjYtI4BC7a1GNWKJ8i2oCaBgDxw=",
+  "share.js?v=33": "sha256-njYvJBmhI7pFZERNQ2wa8jux/9JlkZs2zxr6B4CjyFw=",
+  "updates.js?v=33": "sha256-lK1g9gJuX6IVZoQUdcgr94J4qJBd6RH1hZlh/CiGBGI=",
+  "app.js?v=33": "sha256-oFevMfUvFWzxm+zcWhIvFbF7o57vRlXTI9EGAUExHgY="
 };
 const ROOT = new URL('./', self.location.href).href;
 const INDEX = new URL('index.html', ROOT).href;
 const REQUIRED = new Map(Object.entries(CORE).map(([file,integrity]) => [new URL(file,ROOT).href,integrity]));
-const OPTIONAL = ['manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png'];
+const OPTIONAL = ['manifest.webmanifest','apple-touch-icon.png','icon-192.png','icon-512.png','icon-maskable-512.png'];
 const isAppCache = k => /^dmb-v\d+$/.test(k);
 
 self.addEventListener('install', e => {

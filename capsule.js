@@ -13,7 +13,12 @@ function capSet(id,o){const e=$(id);for(const k in o)e.setAttribute(k,o[k]);}
 function capDraw(p,amp,phase){
   capShown=clamp(p,0,100);
   if(!capW)return;
-  if(capShown<0.001){flatX=null;$('capWater').setAttribute('d','');$('capEdge').setAttribute('d','');return;}
+  if(capShown<0.001){
+    if(flatX!==''){
+      flatX='';$('capWater').setAttribute('d','');$('capEdge').setAttribute('d','');
+    }
+    return;
+  }
   const L=CAP_PAD,R=capW-CAP_PAD,front=L+(R-L)*capShown/100,pts=[];
   if(amp===0){
     const x=front.toFixed(2),edge=capShown<99.9;
@@ -61,7 +66,7 @@ function capLayout(){
 function capUpdate(p){
   lastPct=p;
   if(!capIntro||capFrame)return;
-  if(Math.abs(p-capShown)>0.0002)capDraw(p,0,0);
+  if((p===100&&capShown!==100)||Math.abs(p-capShown)>0.0002)capDraw(p,0,0);
 }
 $('capsule').onclick=()=>capPlay(0,lastPct,1600);
 if(window.ResizeObserver)new ResizeObserver(capLayout).observe($('capsule'));

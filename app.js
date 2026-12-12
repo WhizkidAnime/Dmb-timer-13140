@@ -68,10 +68,9 @@ function activateState(){
   loadWarning='';
   app.hidden=false;applyTheme();
   if($('dlgDates').open)closeSheet($('dlgDates'));
-  intro=initial&&!reduced;showPast=false;
-  setup();showTab(S.tab,false);
-  if(initial)runIntro();
-  else{swapHero();capPlay(0,lastPct,1400);}
+  intro=initial&&!reduced&&S.tab==='timer';showPast=false;
+  setup();showTab(S.tab,false,true);
+  if(!initial&&S.tab==='timer'){swapHero();capPlay(0,lastPct,1400);}
   syncTicker();
 }
 addEventListener('resize',fitHeight);

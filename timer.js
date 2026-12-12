@@ -93,8 +93,8 @@ function setup(){
   finalPeriod='';finalUnit='days';
   start=P(S.start);end=P(S.end);totalDays=dayDiff(start,end)+1;totalMs=end-start;
   $('sd').textContent=fd(start);$('ed').textContent=fd(end);
-  MSL=milestones();celebrationPlan=buildCelebrations(start,end);lastDayKey='';
-  renderChips();tick(true);movePill();
+  MSL=milestones();celebrationPlan=buildCelebrations(start,end);lastDay=0;
+  renderChips();
 }
 
 // Единый расчёт длительности для основного числа и прогресса.
@@ -180,7 +180,7 @@ function setBig(txt,secondsOnly=false){
   if(resize){b.style.setProperty('--len',Math.max(txt.length,2));fitBig();}
 }
 
-let servedDays;
+let servedDays,lastDay=0;
 function tick(force=false){
   const now=new Date(),timing=serviceTime(now),{total,done,left}=timing,pct=done/total*100;
   const period=countdownPeriod(now,left);
@@ -192,6 +192,10 @@ function tick(force=false){
   if(force||(!document.hidden&&!$('p-timer').hidden)){
     const h=heroValues(now,timing);
     const seconds=period==='seconds'&&S.mode==='left'&&finalUnit==='days';
+    if(force&&intro){
+      if(h.num)runIntro(h);
+      else intro=false;
+    }
     if(!intro)setBig(h.txt,seconds);
     setText('cap',h.cap);setClock($('clock'),h.clock);
     setText('pct',pct.toFixed(6).replace('.',',')+' %');
@@ -202,9 +206,9 @@ function tick(force=false){
     }
     setText('leftd',remainingSummary(left).label);
   }else{lastPct=pct;}
-  const k=K(now);
-  if(k!==lastDayKey){
-    lastDayKey=k;
+  const day=now.getFullYear()*10000+(now.getMonth()+1)*100+now.getDate();
+  if(day!==lastDay){
+    lastDay=day;lastDayKey=K(now);
     renderFinish(now);
     refreshTimeline(now);
     renderNext(now);
@@ -215,12 +219,10 @@ function tick(force=false){
   }
   // В последнюю минуту не открываем новое окно поверх отсчёта.
   // Уже открытое поздравление остаётся до нажатия «Продолжить».
-  if(period!=='seconds')checkCelebration(k);
+  if(period!=='seconds')checkCelebration(lastDayKey);
 }
 
-function runIntro(){
-  const h=heroValues(new Date());
-  if(!intro||!h.num||S.tab!=='timer'){intro=false;tick();return;}
+function runIntro(h){
   const target=h.num,t0=performance.now(),duration=Math.min(1350,580+target*30);
   // Измеряем конечное число один раз, чтобы при наборе разрядов не прыгал кегль.
   setBig(h.txt);

@@ -36,11 +36,22 @@ function milestones(){
   for(let y=start.getFullYear()+1;y<=end.getFullYear();y++){const d=new Date(y,0,1);if(d>start&&d<end)add('year-'+y,'Новый год '+y,d,'trad','Новый год в армии.');}
   add('end','Дембель',end,'trad','Служба окончена. Домой.');
   S.events.forEach(e=>{if(e.date>=S.start&&e.date<=S.end)L.push({key:'mine:'+e.id,t:e.title,date:P(e.date),kind:'mine',id:e.id,desc:'Твоё событие.'});});
-  return L.sort((a,b)=>a.date-b.date||(a.kind==='month')-(b.kind==='month'));
+  for(const m of L)m.time=m.date.getTime();
+  return L.sort((a,b)=>a.time-b.time||(a.kind==='month')-(b.kind==='month'));
 }
 
 // Для личных событий используем ID, для расчётных — постоянный ключ.
 function pinned(m){return !!S.pins?.includes(m.key);}
+// События упорядочены по местной полуночи. Сегодняшние остаются до смены дня.
+function firstUpcoming(today){
+  let lo=0,hi=MSL.length;
+  while(lo<hi){
+    const mid=Math.floor((lo+hi)/2);
+    if(MSL[mid].time<today)lo=mid+1;
+    else hi=mid;
+  }
+  return lo;
+}
 function activePins(now){
   return (S.pins||[]).map(key=>MSL.find(m=>m.key===key))
     .filter(m=>m&&dayDiff(now,m.date)>=0);
@@ -51,16 +62,17 @@ function pinIcon(){
   icon.setAttribute('role','img');
   return icon;
 }
+const eventSeconds=(m,now)=>Math.max(0,Math.ceil((m.time-now)/1000));
 function eventTiming(m,now){
-  const sec=Math.max(0,Math.ceil((m.date-now)/1000));
+  const sec=eventSeconds(m,now);
   const days=Math.floor(sec/86400),hours=Math.floor(sec/3600)%24;
   const clock=p2(hours)+':'+mmss(sec*1000);
-  return {days,clock,short:!sec?'Сегодня':days?days+' д '+hours+' ч':clock};
+  return {days,clock};
 }
 let pinnedRows=[];
 function renderNext(now=new Date()){
   const c=$('nextCard'),list=$('pinnedRows'),pins=activePins(now);
-  const next=MSL.find(m=>dayDiff(now,m.date)>=0);
+  const next=MSL[firstUpcoming(addD(now,0).getTime())];
   pinnedRows=[];
   c.replaceChildren();list.replaceChildren();
   $('homeEvents').hidden=c.hidden=!next;
@@ -86,9 +98,18 @@ function renderNext(now=new Date()){
   updatePins(now);
 }
 function updatePins(now){
-  for(const {event,when} of pinnedRows){
-    const text=eventTiming(event,now).short;
-    setClock(when,text);
+  for(const row of pinnedRows){
+    const {event,when}=row;
+    const sec=eventSeconds(event,now),hours=Math.floor(sec/3600);
+    // В длинном отсчёте подпись меняется только раз в час.
+    if(hours>=24){
+      if(row.hours===hours)continue;
+      row.hours=hours;
+      setClock(when,Math.floor(hours/24)+' д '+hours%24+' ч');
+    }else{
+      row.hours=null;
+      setClock(when,sec?p2(hours)+':'+mmss(sec*1000):'Сегодня');
+    }
   }
 }
 
@@ -99,28 +120,25 @@ $('pastBtn').onclick=()=>{showPast=!showPast;renderTL(true);};
 
 // При запуске на вкладке таймера откладываем создание строк до первого показа.
 let timelinePending=false;
+const timelineTitles=new WeakMap();
 function refreshTimeline(now){
   timelinePending=$('p-events').hidden;
   if(!timelinePending)renderTL(false,undefined,now);
 }
 function renderTL(animate,flashId,now=new Date()){
   timelinePending=false;
-  const ol=$('tl');ol.innerHTML='';
-  const shown=[];
-  let pastCount=0;
-  for(const m of MSL){
-    if(S.filter!=='all'&&m.kind!==S.filter)continue;
-    const diff=dayDiff(now,m.date);
-    if(diff<0)pastCount++;
-    if(showPast||diff>=0)shown.push({m,diff});
-  }
-  $('pastBtn').hidden=!pastCount;
-  setText('pastBtn',showPast?'Скрыть пройденные':'Показать пройденные ('+pastCount+')');
-  if(!shown.length){const p=makeEl('li','empty',S.filter==='mine'?'Своих событий пока нет. Добавь присягу, отпуск или день рождения.':'Все события в этом разделе позади.');
-    p.style.border='0';ol.appendChild(p);return;}
-  const fragment=document.createDocumentFragment();
-  let nextMarked=false,flashEl=null;
-  shown.forEach(({m,diff},idx)=>{
+  const ol=$('tl'),fragment=document.createDocumentFragment();
+  const today=addD(now,0).getTime(),first=firstUpcoming(today);
+  const all=S.filter==='all';
+  let pastCount=all?first:0,idx=0,nextMarked=false,flashEl=null;
+  for(let i=all&&!showPast?first:0;i<MSL.length;i++){
+    const m=MSL[i];
+    if(!all&&m.kind!==S.filter)continue;
+    if(i<first){
+      if(!all)pastCount++;
+      if(!showPast)continue;
+    }
+    const diff=Math.round((m.time-today)/DAY);
     const li=document.createElement('li');
     if(diff<0)li.classList.add('past');else if(!nextMarked){li.classList.add('next');nextMarked=true;}
     if(animate&&!reduced&&idx<14){li.classList.add('in');li.style.animationDelay=idx*26+'ms';}
@@ -128,11 +146,19 @@ function renderTL(animate,flashId,now=new Date()){
     const b=makeEl('button','row');
     const t=makeEl('div','t',m.t),d=makeEl('div','d',fd(m.date));
     const s=makeEl('div','s',diff<0?'позади':rel(diff));
+    timelineTitles.set(m,t);
     if(pinned(m)&&diff>=0)t.prepend(pinIcon());
     b.append(t,d,s);b.onclick=()=>openEvent(m);
     li.appendChild(b);fragment.appendChild(li);
-  });
-  ol.appendChild(fragment);
+    idx++;
+  }
+  $('pastBtn').hidden=!pastCount;
+  setText('pastBtn',showPast?'Скрыть пройденные':'Показать пройденные ('+pastCount+')');
+  if(!idx){
+    const p=makeEl('li','empty',S.filter==='mine'?'Своих событий пока нет. Добавь присягу, отпуск или день рождения.':'Все события в этом разделе позади.');
+    p.style.border='0';fragment.appendChild(p);
+  }
+  ol.replaceChildren(fragment);
   if(flashEl)flashEl.scrollIntoView({block:'center',behavior:reduced?'auto':'smooth'});
 }
 
@@ -171,6 +197,7 @@ function openEvent(m){
   openSheet($('dlgEv'));
 }
 $('evPin').onclick=()=>{
+  if(!canDismiss($('dlgEv')))return;
   const now=new Date(),key=curEv.key,keys=activePins(now).map(m=>m.key);
   const remove=keys.includes(key);
   if(dayDiff(now,curEv.date)<0||(!remove&&keys.length>=MAX_PINS)){refreshEvent(now);return;}
@@ -178,18 +205,26 @@ $('evPin').onclick=()=>{
   if(!commit({...S,pins},'edit','delErr'))return;
   setText('delErr','');
   $('evDel').classList.remove('armed');setText('evDel','Удалить событие');
-  refreshEvent(now);renderNext(now);refreshTimeline(now);
+  refreshEvent(now);renderNext(now);
+  const title=timelineTitles.get(curEv);
+  if(title?.isConnected){
+    if(remove)title.querySelector('.pin-icon')?.remove();
+    else title.prepend(pinIcon());
+  }
 };
-$('evDel').onclick=()=>{const b=$('evDel');
+$('evDel').onclick=()=>{
+  if(!canDismiss($('dlgEv')))return;
+  const b=$('evDel');
   if(!b.classList.contains('armed')){b.classList.add('armed');b.textContent='Нажми ещё раз, чтобы удалить';return;}
   const next={...S,events:S.events.filter(e=>e.id!==curEv.id)};
   if(S.pins)next.pins=S.pins.filter(key=>key!==curEv.key);
   if(!commit(next,'edit','delErr'))return;
-  MSL=milestones();renderTL(false);renderNext();
+  MSL=MSL.filter(m=>m.key!==curEv.key);refreshTimeline(new Date());renderNext();
   closeSheet($('dlgEv'));toast('Событие удалено');};
 
 $('addBtn').onclick=()=>{$('evT').value='';$('evD').value='';$('addErr').textContent='';openSheet($('dlgAdd'));};
 $('evAdd').onclick=()=>{
+  if(!canDismiss($('dlgAdd')))return;
   const t=$('evT').value.trim(),d=readDate($('evD'));
   if(!t){setText('addErr','Укажи название события.');return;}
   if(!d){setText('addErr','Проверь дату события. Формат ДД.ММ.ГГГГ.');return;}
