@@ -88,7 +88,7 @@ function renderNext(now=new Date()){
 function updatePins(now){
   for(const {event,when} of pinnedRows){
     const text=eventTiming(event,now).short;
-    if(when.textContent!==text)when.textContent=text;
+    setClock(when,text);
   }
 }
 
@@ -154,8 +154,8 @@ function refreshEvent(now){
 function updateEventTimer(now){
   const {days,clock}=eventTiming(curEv,now),date=curEv.date;
   const pct=now>=date?100:now<=start?0:Math.min(99.99,(now-start)/(date-start)*100);
-  setText('evCount',now>=date?'Сегодня':days?nf.format(days):clock);
-  setText('evCountCap',now>=date?'':days?pl(days,'день','дня','дней')+' и '+clock+' до события':'до события');
+  setClock($('evCount'),now>=date?'Сегодня':days?nf.format(days):clock);
+  setClock($('evCountCap'),now>=date?'':days?pl(days,'день','дня','дней')+' и '+clock+' до события':'до события');
   const percent=pct.toFixed(2),width=Number(percent)+'%';
   if($('evFill').style.width!==width)$('evFill').style.width=width;
   setText('evPercent',percent.replace('.',',')+' %');

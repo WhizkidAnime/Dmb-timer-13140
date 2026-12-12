@@ -38,14 +38,14 @@ html.ios-standalone .hero{flex:1 0 auto}
   #updBtn:not([hidden]),#updBtn:not([hidden])~.tb{padding-inline:7px;font-size:13px}
 }
 
-main{flex:1;min-height:0;position:relative}
+main{flex:1;min-height:0;position:relative;overflow:hidden;overflow:clip}
 .panel{position:absolute;inset:0;display:flex;flex-direction:column;padding:8px 20px 100px;overflow-y:auto;overscroll-behavior:contain}
 .panel[hidden]{display:none}
 .ptitle{font-size:22px;font-weight:600;margin:4px 0 14px;flex:none}
 
 /* Таймер */
 #p-timer{gap:14px}
-.hero{flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
+.hero{position:relative;flex:1;display:flex;flex-direction:column;justify-content:center;min-height:0}
 .big{font-family:var(--display);font-weight:700;line-height:.9;letter-spacing:-.03em;
   font-size:min(9rem, 19vh, calc(min(92vw,520px) / (var(--len,3) * .86)));
   background:none;border:0;padding:0;cursor:pointer;display:block;max-width:100%;text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -53,7 +53,7 @@ main{flex:1;min-height:0;position:relative}
 .clock{font-size:19px;color:var(--mute);font-variant-numeric:tabular-nums;min-height:1.45em}
 
 /* Пять единиц измерения: столбцы под длину слов, без обрезания на узком iPhone. */
-.seg{position:relative;display:grid;grid-template-columns:minmax(0,.78fr) minmax(0,1.08fr) minmax(0,1.18fr) minmax(0,.86fr) minmax(0,1.3fr);width:100%;border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
+.seg{position:relative;display:grid;grid-template-columns:minmax(44px,.78fr) minmax(0,1.08fr) minmax(0,1.18fr) minmax(0,.86fr) minmax(0,1.3fr);width:100%;border:1px solid var(--line);border-radius:999px;padding:3px;flex:none}
 .seg .pill{position:absolute;top:3px;bottom:3px;left:0;width:0;border-radius:999px;background:var(--fg);transition:transform .38s var(--ease),width .38s var(--ease)}
 .seg button{position:relative;z-index:1;min-width:0;width:100%;min-height:38px;background:none;border:0;border-radius:999px;padding:7px 0;font-size:clamp(11px,3.4vw,14px);line-height:1.2;text-align:center;letter-spacing:-.02em;cursor:pointer;color:var(--mute);transition:color .3s;white-space:nowrap}
 .seg button[aria-pressed="true"]{color:var(--bg)}
@@ -70,7 +70,7 @@ main{flex:1;min-height:0;position:relative}
 
 /* События */
 #p-events{overflow:hidden}
-.chips{display:flex;gap:6px;overflow-x:auto;flex:none;padding-bottom:2px;scrollbar-width:none}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:none;padding:6px 0;margin-top:-6px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:none;border-radius:999px;padding:5px 12px;font-size:14px;cursor:pointer;transition:background-color .25s,color .25s,border-color .25s}
 .chip[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
@@ -129,14 +129,14 @@ dialog.sheet.closing::backdrop{animation:fadeOut var(--exit-time,.26s) ease-in f
   dialog.sheet.closing{animation:popOut .22s ease-in forwards}
 }
 /* Ручка и заголовок занимают отдельные строки и прокручиваются как единый блок. */
-.grab{display:grid;place-items:center;height:40px;
+.grab{display:grid;place-items:center;height:44px;
   margin:0 -22px;touch-action:none;cursor:grab;
   -webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
 .grab::before{content:"";width:36px;height:4px;border-radius:2px;background:var(--line)}
 .dragging .grab{cursor:grabbing}
 #dlgDates.first-run .grab{display:none}
 @media (max-width:639px){
-  dialog.sheet:not(.first-run){padding-top:0;scroll-padding-top:88px}
+  dialog.sheet:not(.first-run){padding-top:0;scroll-padding-top:92px}
   .sheet:not(.first-run) .sheet-top{position:sticky;top:0;z-index:1;background:var(--bg);
     display:grid;grid-template-columns:minmax(0,1fr);row-gap:8px;padding-bottom:4px}
 }
@@ -298,3 +298,30 @@ html.ios-light dialog.sheet{--sheet-shadow:0 -1px 0 var(--line),0 -6px 32px rgba
 #evPercent{white-space:nowrap;font-variant-numeric:tabular-nums}
 #evPin{margin-top:18px}
 #pinLimit{font-size:14px;margin:16px 0 0}
+
+
+/* Прозрачные поля остаются в пределах зазоров между кнопками. */
+.tb,.sx,.chip,.danger,.capsule{position:relative}
+.tb::after,.sx::after,.seg button::after,.chip::after,.danger::after,.capsule::before{
+  content:"";position:absolute;top:50%;height:44px;margin-top:-22px;inset-inline:0}
+.sx::after{inset-inline:-5px}
+.pastbtn,.btn{min-height:44px}
+.tb,.chip{white-space:nowrap}
+.tb:not(#updBtn),.share-icon{color:var(--fg)}
+@media (max-width:374px){
+  header{gap:6px;padding-inline:12px}
+  .tools{gap:3px}
+}
+.clock,.pin-time,.nextcard .r,.digit{font-variant-numeric:tabular-nums}
+.digit{display:inline-block}
+.hero-old{position:absolute;pointer-events:none;user-select:none;min-height:0}
+
+/* На коротком экране оставляем место для касаний над нижним меню. */
+@media (max-height:620px){
+  #p-timer{gap:7px;padding-bottom:92px}
+  #p-timer .big{font-size:min(14vh,calc(92vw / (var(--len,3) * .86)))}
+  #p-timer .cap{margin-top:5px}
+  .nextcard{padding:8px 10px}
+  .prow{font-size:12px;margin-top:4px}
+  nav.tabs button{padding-block:4px}
+}

@@ -1,20 +1,21 @@
 // Офлайн-кэш ДМБ. Для нового релиза обновляются номер версии и контрольные суммы CORE.
-const VERSION = '31';
+const VERSION = '32';
 const CACHE = 'dmb-v' + VERSION;
 const CORE = {
-  "index.html": "sha256-M1lKM1C0vVlRHeCsDJE3wXiFdyTN2c1fdP2TyzpMzNE=",
-  "style.css?v=31": "sha256-uzdQQdXjoxK9Nv1g/qGuvcnRliNi4WwhoDf0mqy6le0=",
-  "animations.css?v=31": "sha256-mwQ5A9hfbc7i0R6KaB0vjv3gZCqFWiil5PTjxonxqeI=",
-  "core.js?v=31": "sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M=",
-  "storage.js?v=31": "sha256-kC70e81FlcWdN+TkyhBlnWAsYl/5D8267JQg2vfcstY=",
-  "ui.js?v=31": "sha256-X9rB8Nli5Q1nmeHhaop06mmQrEgNm4m/O0cssTSBj2I=",
-  "timer.js?v=31": "sha256-zHxhLJVdX1t2a+xk6/sPQoa03A5s3tMS+HXzksuek+U=",
-  "events.js?v=31": "sha256-b/xCTBx5qIfdlr1L/+sD+qLYyl3rUSTvdmIVcC/oPIY=",
-  "celebrations.js?v=31": "sha256-+5vK3koKjSViP5B0Ij1G7TNT/j7dU7Jsyj1vSm0AwO8=",
-  "capsule.js?v=31": "sha256-oQ02yTL+IBhDkuZA09BgZsc/FA5IiXXfXCE+BEngm4w=",
-  "share.js?v=31": "sha256-njYvJBmhI7pFZERNQ2wa8jux/9JlkZs2zxr6B4CjyFw=",
-  "updates.js?v=31": "sha256-lK1g9gJuX6IVZoQUdcgr94J4qJBd6RH1hZlh/CiGBGI=",
-  "app.js?v=31": "sha256-2akIblQRoChrxcOJYWmhmlgdXFZKAt62vdODT3wOe6I="
+  "index.html": "sha256-Vgh5NVPutwYq4pg6O9EszBC1zLLQk+3T2Z8NB9po5bs=",
+  "fonts.css?v=32": "sha256-dFAsoA4QNC02lUJBOrmG2eNfczidmz+ykI+/yPLVRJA=",
+  "style.css?v=32": "sha256-KOUGPxm6vOQMAfSHA62YYfla/uqI1qvJ6qFdBqaSyHM=",
+  "animations.css?v=32": "sha256-GNKeT2alYy0lJRpAAboXx9oaD0Z31+9+t0HPt8LYvp8=",
+  "core.js?v=32": "sha256-wqTMQnBMZA/x7wg54cdnazxGsSHv/SP848gEqx6UV9M=",
+  "storage.js?v=32": "sha256-kC70e81FlcWdN+TkyhBlnWAsYl/5D8267JQg2vfcstY=",
+  "ui.js?v=32": "sha256-91teTq4VvquIhb8j2dTBnjPIRuwZzkVMmNO7N3wB3OI=",
+  "timer.js?v=32": "sha256-kMS8Ogpb1tL1f7JtLNQ4tKQvHbjWOJbRrCjK1ZQE4EQ=",
+  "events.js?v=32": "sha256-jJZzYFRiBd0+4pM1g5Ax21G9JJdFRurRrsM2fm5K4IM=",
+  "celebrations.js?v=32": "sha256-+5vK3koKjSViP5B0Ij1G7TNT/j7dU7Jsyj1vSm0AwO8=",
+  "capsule.js?v=32": "sha256-oQ02yTL+IBhDkuZA09BgZsc/FA5IiXXfXCE+BEngm4w=",
+  "share.js?v=32": "sha256-njYvJBmhI7pFZERNQ2wa8jux/9JlkZs2zxr6B4CjyFw=",
+  "updates.js?v=32": "sha256-lK1g9gJuX6IVZoQUdcgr94J4qJBd6RH1hZlh/CiGBGI=",
+  "app.js?v=32": "sha256-2akIblQRoChrxcOJYWmhmlgdXFZKAt62vdODT3wOe6I="
 };
 const ROOT = new URL('./', self.location.href).href;
 const INDEX = new URL('index.html', ROOT).href;
@@ -41,17 +42,8 @@ self.addEventListener('install', e => {
 
 self.addEventListener('activate', e => {
   e.waitUntil((async () => {
-    const current = await caches.open(CACHE);
     for (const key of (await caches.keys()).filter(k=>isAppCache(k)&&k!==CACHE)) {
       try {
-        const old = await caches.open(key);
-        for (const req of await old.keys()) {
-          const host = new URL(req.url).hostname;
-          if(host!=='fonts.googleapis.com'&&host!=='fonts.gstatic.com')continue;
-          if(await current.match(req))continue;
-          const res = await old.match(req);
-          if(res)await current.put(req,res);
-        }
         await caches.delete(key);
       } catch(err) { console.warn('ДМБ: очистка старого кэша',err); }
     }
@@ -102,5 +94,5 @@ self.addEventListener('fetch', e => {
     if(plain.href===ROOT||plain.href===INDEX)e.respondWith(navigation(req));
     return;
   }
-  if(own||url.hostname==='fonts.googleapis.com'||url.hostname==='fonts.gstatic.com')e.respondWith(resource(req));
+  if(own)e.respondWith(resource(req));
 });

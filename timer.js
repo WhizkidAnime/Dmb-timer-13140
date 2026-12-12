@@ -147,9 +147,37 @@ function fitBig(){
     b.style.fontSize=(base*available/textWidth).toFixed(2)+'px';
   }
 }
-function setBig(txt){
+// Часы сохраняют текст для чтения вслух. Меняются только нужные разряды секунд.
+const clockParts=new WeakMap();
+function setClock(el,text,secondsOnly=false){
+  if(el.textContent===text)return;
+  const pattern=secondsOnly?/^(\d{1,2})$/:/:(\d{2})(?!.*:)|^и (\d{1,2}) секунд/;
+  const match=!reduced&&el.animate&&pattern.exec(text);
+  if(!match){clockParts.delete(el);el.textContent=text;return;}
+  const digits=match[1]||match[2],i=match.index+match[0].indexOf(digits);
+  const prefix=text.slice(0,i),suffix=text.slice(i+digits.length);
+  let parts=clockParts.get(el);
+  if(!parts||parts[0].parentNode!==el||parts.length!==digits.length+2){
+    const changing=parts&&parts[0].parentNode===el;
+    parts=[document.createTextNode(prefix),...Array.from(digits,n=>makeEl('span','digit',changing?'':n)),document.createTextNode(suffix)];
+    el.replaceChildren(...parts);clockParts.set(el,parts);
+  }
+  if(parts[0].data!==prefix)parts[0].data=prefix;
+  const tail=parts[parts.length-1];
+  if(tail.data!==suffix)tail.data=suffix;
+  for(let j=0;j<digits.length;j++){
+    const slot=parts[j+1];
+    if(slot.textContent===digits[j])continue;
+    slot.textContent=digits[j];
+    slot.animate([{opacity:.12,transform:'translateY(.32em)'},{opacity:1,transform:'translateY(0)'}],
+      {duration:230,easing:'cubic-bezier(.18,.75,.22,1)'});
+  }
+}
+function setBig(txt,secondsOnly=false){
   const b=$('big');if(b.textContent===txt)return;
-  b.textContent=txt;b.style.setProperty('--len',Math.max(txt.length,2));fitBig();
+  const resize=b.textContent.length!==txt.length||(!secondsOnly&&!txt.includes(':'));
+  setClock(b,txt,secondsOnly);
+  if(resize){b.style.setProperty('--len',Math.max(txt.length,2));fitBig();}
 }
 
 let servedDays;
@@ -164,14 +192,8 @@ function tick(force=false){
   if(force||(!document.hidden&&!$('p-timer').hidden)){
     const h=heroValues(now,timing);
     const seconds=period==='seconds'&&S.mode==='left'&&finalUnit==='days';
-    if(!intro){
-      const big=$('big');
-      if(seconds&&!reduced&&big.animate&&big.textContent!==h.txt){
-        big.animate([{transform:'scale(1.035)'},{transform:'scale(1)'}],{duration:210,easing:'ease-out'});
-      }
-      setBig(h.txt);
-    }
-    setText('cap',h.cap);setText('clock',h.clock);
+    if(!intro)setBig(h.txt,seconds);
+    setText('cap',h.cap);setClock($('clock'),h.clock);
     setText('pct',pct.toFixed(6).replace('.',',')+' %');
     capUpdate(pct);
     const served=Math.floor(done/DAY);
@@ -198,11 +220,37 @@ function tick(force=false){
 
 function runIntro(){
   const h=heroValues(new Date());
-  if(!intro||h.num===undefined||S.tab!=='timer'){intro=false;tick();return;}
-  const target=h.num,t0=performance.now(),dur=1100;
-  (function f(t){if(!intro)return;const p=Math.min((t-t0)/dur,1),e=1-Math.pow(1-p,4);
-    setBig(nf.format(Math.round(target*e)));
-    if(p<1)requestAnimationFrame(f);else{intro=false;tick();}})(t0);
+  if(!intro||!h.num||S.tab!=='timer'){intro=false;tick();return;}
+  const target=h.num,t0=performance.now(),duration=Math.min(1350,580+target*30);
+  // Измеряем конечное число один раз, чтобы при наборе разрядов не прыгал кегль.
+  setBig(h.txt);
+  function frame(t){
+    if(!intro)return;
+    const p=clamp((t-t0)/duration,0,1);
+    if(p===1){intro=false;tick();fitBig();return;}
+    const value=Math.floor(target*(1-Math.pow(1-p,2.7)));
+    setText('big',nf.format(value));
+    requestAnimationFrame(frame);
+  }
+  frame(t0);
+}
+
+let oldNumber;
+function switchCounter(){
+  const big=$('big');
+  if(oldNumber)oldNumber.remove();
+  if(!reduced&&big.animate&&big.textContent){
+    // Уходящая копия вне потока, в исходном размере. Новый ответ доступен сразу.
+    const copy=makeEl('span','big hero-old',big.textContent);
+    copy.setAttribute('aria-hidden','true');
+    copy.style.fontSize=getComputedStyle(big).fontSize;
+    copy.style.top=big.offsetTop+'px';copy.style.left=big.offsetLeft+'px';
+    big.parentElement.appendChild(copy);oldNumber=copy;
+    const out=copy.animate([{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-.16em)'}],
+      {duration:120,easing:'ease-out',fill:'forwards'});
+    out.onfinish=()=>{copy.remove();if(oldNumber===copy)oldNumber=null;};
+  }
+  movePill();intro=false;tick();swapHero(78);
 }
 
 unitButtons.forEach(b=>b.onclick=()=>{
@@ -211,10 +259,10 @@ unitButtons.forEach(b=>b.onclick=()=>{
     if(unit===finalUnit)return;
     finalUnit=unit;
   }else if(unit===S.unit||!preference({unit}))return;
-  movePill();intro=false;tick();swapHero();
+  switchCounter();
 });
 $('big').onclick=()=>{
   finishHint('mode');
   if(!preference({mode:S.mode==='left'?'done':'left'}))return;
-  movePill();intro=false;tick();swapHero();
+  switchCounter();
 };

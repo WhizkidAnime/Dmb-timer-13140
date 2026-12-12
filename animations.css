@@ -8,7 +8,7 @@
 @keyframes flash{0%{background:var(--soft)}100%{background:transparent}}
 
 @media (prefers-reduced-motion:reduce){
-  *,*::before,*::after,dialog.sheet::backdrop{animation-duration:1ms!important;animation-delay:0ms!important;transition-duration:1ms!important}
+  *,*::before,*::after,dialog.sheet::backdrop{animation-duration:1ms!important;animation-delay:0ms!important;transition:none!important}
 }
 /* Праздничные даты: слой существует только во время показа. */
 .celebrate-dialog{--fx:#3b82f6;--fx-glow:rgba(59,130,246,.2);position:fixed;inset:0;margin:auto;padding:0;border:0;background:transparent;color:var(--fg);width:min(92vw,410px);max-width:calc(100% - 24px);max-height:calc(100% - 32px);overflow:auto;border-radius:26px;overscroll-behavior:contain}
@@ -62,3 +62,24 @@
 @keyframes celebrateConfetti{0%{opacity:0;transform:translate3d(0,-24px,0) rotate(0)}12%{opacity:1}85%{opacity:1}100%{opacity:0;transform:translate3d(var(--drift),190px,0) rotate(var(--spin))}}
 @media (max-height:480px){.celebrate-card{padding:14px 14px 12px}.celebrate-visual{height:150px;margin:0 auto 6px}.celebrate-actions{margin-top:12px}}
 @media (prefers-reduced-motion:reduce){.celebrate-dialog,.celebrate-dialog::backdrop,.celebrate-dialog *{animation:none!important;transition:none!important}.fx-confetti{display:none}}
+
+
+/* Пока фон меняется, основной текст переключаем на контрасте в середине перехода.
+   Анимируем цвет только на элементах, которые явно его задают. */
+@media (prefers-reduced-motion:no-preference){
+  html,#homeEvents{transition:background-color .26s ease-in-out}
+  body{transition:background-color .26s ease-in-out,color .13s step-end}
+  .tb,.btn,.share-icon{
+    transition:background-color .26s ease-in-out,color .13s step-end,border-color .26s ease-in-out}
+  .muted,.clock,.nextcard small,.pastbtn,.tl .d,.tl li.past .t,.tl li.past .s{
+    transition:color .13s step-end}
+  .seg,.tl li{transition:border-color .26s ease-in-out}
+  .seg .pill{transition:transform .38s var(--ease),width .38s var(--ease),background-color .26s ease-in-out}
+  nav.tabs{transition:background-color .26s ease-in-out,border-color .26s ease-in-out,box-shadow .26s ease-in-out}
+  nav.tabs .ind{transition:transform .4s var(--ease),background-color .26s ease-in-out,box-shadow .26s ease-in-out}
+  .capsvg stop{transition:stop-color .26s ease-in-out}
+  .capsvg rect{transition:fill .26s ease-in-out,stroke .26s ease-in-out}
+  .nextcard,.pin-row,.tl button.row{
+    transition:transform .2s var(--ease),opacity .2s ease,border-color .26s ease-in-out}
+  .pressing{transform:scale(.982);opacity:.78;transition-duration:.09s!important}
+}

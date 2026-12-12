@@ -42,13 +42,18 @@ for(const id of ['inS','inE','evD']){
 }
 
 /* ---------- Анимации ---------- */
-function animIn(el,from,dur){if(reduced||!el.animate)return;
-  el.animate([Object.assign({opacity:0},from),{opacity:1,transform:'translate3d(0,0,0)'}],{duration:dur||380,easing:'cubic-bezier(.2,.8,.2,1)'});}
-function swapHero(){animIn($('big'),{transform:'translate3d(0,14px,0)'});animIn($('cap'),{transform:'translate3d(0,8px,0)'});animIn($('clock'),{transform:'translate3d(0,8px,0)'});}
+function animIn(el,from,dur,delay=0){if(reduced||!el.animate)return;
+  for(const a of el.getAnimations())a.cancel();
+  el.animate([Object.assign({opacity:0},from),{opacity:1,transform:'translate3d(0,0,0)'}],{duration:dur||380,delay,fill:'backwards',easing:'cubic-bezier(.2,.8,.2,1)'});}
+function swapHero(delay=0){
+  animIn($('big'),{transform:'translate3d(0,14px,0)'},285,delay);
+  for(const id of ['cap','clock'])animIn($(id),{transform:'translate3d(0,8px,0)'},300);
+}
 
 /* ---------- Вкладки ---------- */
 const TABS=['timer','events'];
 function showTab(t,animate){
+  interruptSwipe();
   const prev=S.tab, i=TABS.indexOf(t), dir=Math.sign(i-TABS.indexOf(prev));
   if(t!==prev&&!preference({tab:t}))return;
   if(t==='events'&&hints.length)pauseHint();
@@ -64,18 +69,116 @@ function showTab(t,animate){
 }
 tabButtons.forEach(b=>b.onclick=()=>{if(b.dataset.t!==S.tab)showTab(b.dataset.t,true);});
 
-// Свайп между вкладками
-let tx=0,ty=0,tOk=false;
-$('main').addEventListener('touchstart',e=>{
-  const el=e.target;tOk=!el.closest('textarea,input,.chips,.seg');
-  tx=e.touches[0].clientX;ty=e.touches[0].clientY;},{passive:true});
-$('main').addEventListener('touchend',e=>{
-  if(!tOk)return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
-  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
-  const i=TABS.indexOf(S.tab)+(dx<0?1:-1);if(i>=0&&i<TABS.length){finishHint('swipe');showTab(TABS[i],true);}},{passive:true});
+// Карточка отпускается и при переходе от касания к прокрутке.
+const main=$('main');
+let press=null;
+function releaseCard(){
+  if(press)press.card.classList.remove('pressing');
+  press=null;
+}
+main.addEventListener('pointerdown',e=>{
+  if(reduced||!e.isPrimary||e.button!==0)return;
+  const card=e.target.closest('.nextcard,.pin-row,.tl .row');
+  if(!card)return;
+  releaseCard();
+  press={card,x:e.clientX,y:e.clientY};
+  card.classList.add('pressing');
+});
+document.addEventListener('pointermove',e=>{
+  if(press&&Math.hypot(e.clientX-press.x,e.clientY-press.y)>8)releaseCard();
+},{passive:true});
+for(const event of ['pointerup','pointercancel'])document.addEventListener(event,releaseCard,true);
+
+// Показываем соседнюю вкладку только после определения направления жеста.
+// До отпускания пальца выбор вкладки и сохранённая настройка не меняются.
+let swipe=null,settling=null;
+const panelAt=i=>$('p-'+TABS[i]);
+const slide=x=>'translate3d('+x+'%,0,0)';
+function resetPanels(){
+  swipe=null;
+  if(settling){
+    for(const animation of settling)animation.cancel();
+    settling=null;
+  }
+  TABS.forEach((name,i)=>{
+    const panel=panelAt(i);
+    panel.style.transform='';panel.hidden=name!==S.tab;panel.inert=false;
+  });
+  const ind=$('ind');
+  ind.style.transition='';ind.style.transform='translateX('+(TABS.indexOf(S.tab)*100)+'%)';
+}
+function interruptSwipe(){
+  releaseCard();
+  if(swipe||settling)resetPanels();
+}
+main.addEventListener('touchstart',e=>{
+  if(settling||swipe)resetPanels();
+  if(e.touches.length!==1||e.target.closest('textarea,input,.chips,.seg'))return;
+  const {clientX:x,clientY:y}=e.touches[0];
+  swipe={x,y,from:TABS.indexOf(S.tab),active:false};
+},{passive:true});
+main.addEventListener('touchmove',e=>{
+  if(!swipe)return;
+  if(e.touches.length!==1||!e.cancelable){interruptSwipe();return;}
+  const s=swipe,dx=e.touches[0].clientX-s.x,dy=e.touches[0].clientY-s.y;
+  if(!s.active){
+    if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+    const dest=s.from-Math.sign(dx);
+    if(Math.abs(dx)<Math.abs(dy)*1.5||!TABS[dest]){swipe=null;return;}
+    s.active=true;s.width=main.clientWidth||1;
+    releaseCard();
+    if(!reduced){
+      for(const a of panelAt(s.from).getAnimations())a.cancel();
+      const other=panelAt(dest);
+      other.inert=true;other.hidden=false;
+      if(dest===1&&timelinePending)renderTL(false);
+      if(dest===0){tick();movePill();fitBig();capLayout();}
+      if(!swipe)return;
+      $('ind').style.transition='none';
+    }
+  }
+  e.preventDefault();
+  if(reduced)return;
+  s.position=clamp(s.from-dx/s.width,0,1);
+  TABS.forEach((_,i)=>panelAt(i).style.transform=slide((i-s.position)*100));
+  $('ind').style.transform='translateX('+(s.position*100)+'%)';
+},{passive:false});
+function finishSwipe(e){
+  if(!swipe)return;
+  const s=swipe;
+  swipe=null;
+  const touch=e.changedTouches[0];
+  const dx=touch.clientX-s.x,dy=touch.clientY-s.y;
+  const dest=s.from-Math.sign(dx);
+  const commit=TABS[dest]&&Math.abs(dx)>=60&&(s.active||Math.abs(dx)>=Math.abs(dy)*1.5);
+  if(s.active&&e.cancelable)e.preventDefault();
+  if(!s.active&&!commit)return;
+  const animate=s.active&&!reduced&&main.animate;
+  if(s.active&&!reduced)resetPanels();
+  if(commit){
+    showTab(TABS[dest],!animate);
+    if(S.tab===TABS[dest])finishHint('swipe');
+  }
+  if(!animate)return;
+  const target=TABS.indexOf(S.tab);
+  const duration=150+Math.abs(target-s.position)*160;
+  const animations=TABS.map((_,i)=>{
+    const panel=panelAt(i);
+    panel.hidden=false;panel.inert=i!==target;
+    return panel.animate([{transform:slide((i-s.position)*100)},{transform:slide((i-target)*100)}],
+      {duration,easing:'cubic-bezier(.2,.8,.2,1)',fill:'both'});
+  });
+  settling=animations;
+  animations[0].onfinish=()=>{if(settling===animations)resetPanels();};
+}
+main.addEventListener('touchend',finishSwipe,{passive:false});
+main.addEventListener('touchcancel',interruptSwipe);
+addEventListener('resize',interruptSwipe);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)interruptSwipe();});
 
 /* ---------- Листы ---------- */
 function lockBg(on){
+  if(on)interruptSwipe();
   root.classList.toggle('locked',on);
   if(on)app.setAttribute('inert','');else app.removeAttribute('inert');
 }
