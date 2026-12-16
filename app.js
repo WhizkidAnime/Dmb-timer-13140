@@ -87,3 +87,34 @@ document.addEventListener('visibilitychange',()=>{
   if(start&&!document.hidden){tick();fitHeight();}
 });
 initUpdates();
+
+// Браузер сам проверяет возможность установки и выдаёт одноразовое приглашение.
+const installBtn=$('installBtn');
+const standaloneMode=matchMedia('(display-mode: standalone)');
+let installPrompt=null;
+function clearInstallPrompt(){
+  installPrompt=null;
+  installBtn.hidden=true;
+  setText('installInfo','');
+}
+addEventListener('beforeinstallprompt',event=>{
+  if(standaloneMode.matches||navigator.standalone||typeof event.prompt!=='function')return;
+  event.preventDefault();
+  installPrompt=event;
+  setText('installInfo','');
+  installBtn.hidden=false;
+});
+addEventListener('appinstalled',clearInstallPrompt);
+standaloneMode.addEventListener?.('change',()=>{
+  if(standaloneMode.matches)clearInstallPrompt();
+});
+installBtn.onclick=async()=>{
+  if(!installPrompt)return;
+  const invitation=installPrompt;
+  clearInstallPrompt();
+  try{
+    await invitation.prompt();
+  }catch{
+    setText('installInfo','Попробуй установить приложение через меню браузера.');
+  }
+};
