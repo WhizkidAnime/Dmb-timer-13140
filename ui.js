@@ -322,3 +322,43 @@ function nextHint(){
   hintTimer=setTimeout(()=>finishHint(id),5200);
 }
 $('hintClose').onclick=stopHints;
+
+// Захват на панели оставляет клавиатурные клики кнопкам.
+// Во время жеста меняется только предпросмотр.
+{
+  const bar=$('tabs'), lens=$('ind');
+  let drag=null;
+  function preview(x){
+    const pos=Math.max(0,Math.min(1,(x-drag.left)/drag.width-.5));
+    drag.index=Math.round(pos);
+    lens.style.transform='translateX('+(100*pos)+'%)';
+    tabButtons.forEach((b,i)=>b.classList.toggle('preview',i===drag.index));
+  }
+  bar.addEventListener('pointerdown',e=>{
+    if(drag||!e.isPrimary||e.button!==0||!e.target.closest('button'))return;
+    interruptSwipe();
+    const rect=tabButtons[0].getBoundingClientRect();
+    bar.setPointerCapture(e.pointerId);
+    drag={id:e.pointerId,left:rect.left,width:rect.width,x:e.clientX};
+    bar.classList.add('dragging');
+    preview(rect.left+(Number(e.clientX>=rect.right)+.5)*rect.width);
+  });
+  bar.addEventListener('pointermove',e=>{
+    if(!drag||drag.id!==e.pointerId)return;
+    if(!drag.moved&&Math.abs(e.clientX-drag.x)<5)return;
+    drag.moved=true;
+    lens.style.transition='none';
+    preview(e.clientX);
+  });
+  function finish(e){
+    if(!drag||drag.id!==e.pointerId)return;
+    const dest=TABS[drag.index];
+    drag=null;
+    bar.classList.remove('dragging');
+    tabButtons.forEach(b=>b.classList.remove('preview'));
+    lens.style.transition='';
+    if(e.type==='pointerup'&&dest!==S.tab)showTab(dest,true);
+    lens.style.transform='translateX('+(100*TABS.indexOf(S.tab))+'%)';
+  }
+  for(const name of ['pointerup','pointercancel','lostpointercapture'])bar.addEventListener(name,finish);
+}
