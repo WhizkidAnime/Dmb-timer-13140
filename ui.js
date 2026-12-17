@@ -196,7 +196,11 @@ function closeSheet(d){
 }
 function bindSheetDrag(d){
   const grip=d.querySelector('.grab');
-  let drag=null;
+  let drag=null, tapTimer;
+  function endTap(){
+    clearTimeout(tapTimer);
+    bar.classList.remove('tap-lift');
+  }
   function move(y){
     d.style.setProperty('--sheet-y',y+'px');
     d.style.setProperty('--sheet-dim',String(1-Math.max(0,y)/drag.height));
@@ -327,7 +331,11 @@ $('hintClose').onclick=stopHints;
 // Во время жеста меняется только предпросмотр.
 {
   const bar=$('tabs'), lens=$('ind');
-  let drag=null;
+  let drag=null, tapTimer;
+  function endTap(){
+    clearTimeout(tapTimer);
+    bar.classList.remove('tap-lift');
+  }
   function preview(x){
     const pos=Math.max(0,Math.min(1,(x-drag.left)/drag.width-.5));
     drag.index=Math.round(pos);
@@ -338,8 +346,9 @@ $('hintClose').onclick=stopHints;
     if(drag||!e.isPrimary||e.button!==0||!e.target.closest('button'))return;
     interruptSwipe();
     const rect=tabButtons[0].getBoundingClientRect();
+    endTap();
     bar.setPointerCapture(e.pointerId);
-    drag={id:e.pointerId,left:rect.left,width:rect.width,x:e.clientX};
+    drag={started:performance.now(),id:e.pointerId,left:rect.left,width:rect.width,x:e.clientX};
     bar.classList.add('dragging');
     preview(rect.left+(Number(e.clientX>=rect.right)+.5)*rect.width);
   });
@@ -353,6 +362,12 @@ $('hintClose').onclick=stopHints;
   function finish(e){
     if(!drag||drag.id!==e.pointerId)return;
     const dest=TABS[drag.index];
+    // Быстрый тап может завершиться до первого кадра перехода.
+    const remaining=240-(performance.now()-drag.started);
+    if(e.type==='pointerup'&&!drag.moved&&dest!==S.tab&&!reduced&&remaining>0){
+      bar.classList.add('tap-lift');
+      tapTimer=setTimeout(endTap,remaining);
+    }
     drag=null;
     bar.classList.remove('dragging');
     tabButtons.forEach(b=>b.classList.remove('preview'));
