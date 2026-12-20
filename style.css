@@ -100,7 +100,7 @@ ol.tl{list-style:none;margin:0;padding:0}
 input[type=text]{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:10px 12px;font-size:15px;width:100%;min-width:0}
 
 /* Нижнее меню: плавающая стеклянная капсула */
-nav.tabs{position:absolute;left:14px;right:14px;bottom:10px;z-index:5;display:flex;padding:6px;border-radius:999px;
+nav.tabs{position:absolute;left:14%;right:14%;bottom:10px;z-index:5;display:flex;padding:6px;border-radius:999px;
   background:var(--bg);border:1px solid var(--glass-edge);
   box-shadow:inset 0 1px 0 var(--glass-hi),0 10px 30px var(--glass-shadow)}
 @supports ((-webkit-backdrop-filter:blur(1px)) or (backdrop-filter:blur(1px))){
@@ -108,7 +108,7 @@ nav.tabs{position:absolute;left:14px;right:14px;bottom:10px;z-index:5;display:fl
 }
 nav.tabs .ind{position:absolute;top:6px;bottom:6px;left:6px;width:calc((100% - 12px) / 2);border-radius:999px;background:var(--glass-sel);
   box-shadow:inset 0 0 0 1px var(--glass-edge);transition:transform .45s var(--ease)}
-nav.tabs button{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:8px 0 7px;font-size:12px;color:var(--fg);cursor:pointer;transition:color .25s}
+nav.tabs button{position:relative;z-index:1;flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;padding:3px 0 2px;font-size:12px;color:var(--fg);cursor:pointer;transition:color .25s}
 nav.tabs{
   touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;
   --ink:var(--fg);--lens:var(--tab-fill,rgba(0,0,0,.085));
@@ -352,5 +352,4 @@ html.ios-light dialog.sheet{--sheet-shadow:0 -1px 0 var(--line),0 -6px 32px rgba
   #p-timer .cap{margin-top:5px}
   .nextcard{padding:8px 10px}
   .prow{font-size:12px;margin-top:4px}
-  nav.tabs button{padding-block:4px}
 }
