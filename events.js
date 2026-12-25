@@ -7,6 +7,9 @@ function calendarMonthAt(date,offset){
   const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
   return new Date(d.getFullYear(),d.getMonth(),Math.min(date.getDate(),last));
 }
+function monthRemainingText(n){
+  return 'До дома '+(isOne(n)?'остался ':'осталось ')+n+' '+pl(n,'месяц','месяца','месяцев')+'.';
+}
 function monthlyMilestones(first,last){
   const list=[];
   const months=n=>n+' '+pl(n,'месяц','месяца','месяцев');
@@ -23,7 +26,18 @@ function monthlyMilestones(first,last){
     const desc=n===1?'Последний календарный месяц. Дом уже близко.':n===6?'Полгода до дома. Ещё один важный рубеж.':n===12?'Год до возвращения домой.':'Ещё один месяц позади. Дом становится ближе.';
     list.push({key:'month:left-'+n,t,date,kind:'month',desc,amount:n,left:true});
   }
-  return list;
+  // Совпадение определяем по фактической календарной дате, включая 29–31.
+  // Основной ключ — отслуженные месяцы; старый ключ «до дома» остаётся псевдонимом.
+  const served=new Map(list.filter(m=>!m.left).map(m=>[K(m.date),m]));
+  return list.filter(m=>{
+    if(!m.left)return true;
+    const match=served.get(K(m.date));
+    if(!match)return true;
+    match.remaining={key:m.key,amount:m.amount};
+    match.subtitle=monthRemainingText(m.amount);
+    match.desc+=' '+match.subtitle;
+    return false;
+  });
 }
 function milestones(){
   const T=dayDiff(start,end),L=monthlyMilestones(start,end);
@@ -65,7 +79,8 @@ function milestones(){
 }
 
 // Для личных событий используем ID, для расчётных — постоянный ключ.
-function pinned(m){return !!S.pins?.includes(m.key);}
+function matchesEventKey(m,key){return m.key===key||m.remaining?.key===key;}
+function pinned(m){return (S.pins||[]).some(key=>matchesEventKey(m,key));}
 // События упорядочены по местной полуночи. Сегодняшние остаются до смены дня.
 function firstUpcoming(today){
   let lo=0,hi=MSL.length;
@@ -77,8 +92,8 @@ function firstUpcoming(today){
   return lo;
 }
 function activePins(now){
-  return (S.pins||[]).map(key=>MSL.find(m=>m.key===key))
-    .filter(m=>m&&dayDiff(now,m.date)>=0);
+  return [...new Set((S.pins||[]).map(key=>MSL.find(m=>matchesEventKey(m,key)))
+    .filter(m=>m&&dayDiff(now,m.date)>=0))];
 }
 function pinIcon(){
   const icon=makeEl('span','pin-icon');
@@ -110,7 +125,9 @@ function renderNext(now=new Date()){
     pinnedRows.push({event:next,when});
   }else when.textContent=rel(dayDiff(now,next.date));
   row.append(makeEl('strong',null,next.t),when);
-  c.append(heading,row);c.onclick=()=>openEvent(next);
+  c.append(heading,row);
+  if(next.subtitle)c.appendChild(makeEl('small','month-subtitle',next.subtitle));
+  c.onclick=()=>openEvent(next);
   for(const event of pins){
     if(event===next)continue;
     const button=makeEl('button','pin-row'),when=makeEl('span','pin-time');
@@ -170,6 +187,7 @@ function renderTL(animate,flashId,now=new Date()){
     const b=makeEl('button','row');
     const t=makeEl('div','t',m.t),d=makeEl('div','d',fd(m.date));
     const s=makeEl('div','s',diff<0?'позади':rel(diff));
+    if(m.subtitle)t.appendChild(makeEl('span','month-subtitle',m.subtitle));
     timelineTitles.set(m,t);
     if(pinned(m)&&diff>=0)t.prepend(pinIcon());
     b.append(t,d,s);b.onclick=()=>openEvent(m);
@@ -222,10 +240,12 @@ function openEvent(m){
 }
 $('evPin').onclick=()=>{
   if(!canDismiss($('dlgEv')))return;
-  const now=new Date(),key=curEv.key,keys=activePins(now).map(m=>m.key);
-  const remove=keys.includes(key);
+  const now=new Date(),key=curEv.key;
+  // Сохраняем исходную метку старых закреплений, даже если два события совпали.
+  const keys=activePins(now).map(m=>S.pins.find(k=>matchesEventKey(m,k)));
+  const remove=keys.some(k=>matchesEventKey(curEv,k));
   if(dayDiff(now,curEv.date)<0||(!remove&&keys.length>=MAX_PINS)){refreshEvent(now);return;}
-  const pins=remove?keys.filter(k=>k!==key):[...keys,key];
+  const pins=remove?keys.filter(k=>!matchesEventKey(curEv,k)):[...keys,key];
   if(!commit({...S,pins},'edit','delErr'))return;
   setText('delErr','');
   $('evDel').classList.remove('armed');setText('evDel','Удалить событие');

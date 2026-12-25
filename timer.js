@@ -93,7 +93,8 @@ function setup(){
   finalPeriod='';finalUnit='days';
   start=P(S.start);end=P(S.end);totalDays=dayDiff(start,end)+1;totalMs=end-start;
   $('sd').textContent=fd(start);$('ed').textContent=fd(end);
-  MSL=milestones();celebrationPlan=buildCelebrations(start,end);lastDay=0;
+  MSL=milestones();celebrationPlan=buildCelebrations(start,end);
+  celebrationGroups=buildCelebrationGroups(celebrationPlan);lastDay=0;
   renderChips();
 }
 

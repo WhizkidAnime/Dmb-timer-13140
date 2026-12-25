@@ -10,8 +10,10 @@ const CE_PALETTES=[['#64748b','rgba(100,116,139,.23)'],['#64748b','rgba(100,116,
 const ceEvent=(kind,title,number,desc,palette,priority,extra={})=>({kind,title,number:String(number),desc,palette,priority,...extra});
 function ceMonth(m){
   const n=m.amount;
-  // При совпадении сохраняем прежний приоритет поздравления «до дома».
-  return ceEvent('month',m.t,n,m.desc,CE_PALETTES[Math.min(n,12)],m.left?80:79,{amount:n});
+  const title=m.left?m.t:m.t+' позади';
+  // У совпавших месяцев — число отслуженных месяцев и остаток текстом.
+  return ceEvent('month',title,n,m.subtitle||m.desc,CE_PALETTES[Math.min(n,12)],
+    m.left?80:81,{amount:n,secondary:m.subtitle||''});
 }
 function ceProgress(n){
   const titles={25:'Четверть службы',50:'Экватор',75:'Три четверти службы',90:'90% службы позади'};
@@ -51,7 +53,20 @@ function buildCelebrations(first,last){
   for(const list of plan.values())list.sort((a,b)=>b.priority-a.priority);
   return plan;
 }
-let celebrationPlan=new Map();
+// Объединяем только месяцы и проценты, максимум 2 календарных дня
+// между первым и последним событием. Длинные цепочки не склеиваются.
+const isRelatedCelebration=e=>e.kind==='month'||e.kind==='progress';
+function buildCelebrationGroups(plan){
+  const groups=new Map();
+  const days=[...plan.keys()].filter(day=>plan.get(day).some(isRelatedCelebration)).sort();
+  let group=[];
+  for(const day of days){
+    if(!group.length||dayDiff(P(group[0]),P(day))>2)group=[];
+    group.push(day);groups.set(day,group);
+  }
+  return groups;
+}
+let celebrationPlan=new Map(),celebrationGroups=new Map();
 const celebrationReadyAt=performance.now()+1500;
 function fxEl(cls,parent,vars={},text){
   const el=makeEl('span',cls,text);
@@ -87,16 +102,33 @@ function drawCelebration(event){
   }
   number();
 }
-function renderCelebration(events){
-  const event=events[0];drawCelebration(event);
-  setText('celebrateEyebrow','Особая дата · '+fd(new Date()));
-  setText('celebrateTitle',event.title);setText('celebrateDesc',event.desc);
-  const extra=events.slice(1).map(e=>e.title).filter(t=>t!==event.title);
-  $('celebrateExtra').hidden=!extra.length;setText('celebrateExtra',extra.length?'Сегодня также: '+extra.join(' · '):'');
+function celebrationDayLabel(date,day){
+  const d=P(date),diff=dayDiff(P(day),d);
+  if(diff===0)return 'Сегодня';
+  if(diff===-1)return 'Вчера';
+  if(diff===1)return 'Завтра';
+  return d.getDate()+' '+MG[d.getMonth()];
 }
-function showCelebration(events){
+function renderCelebration(events,related,day){
+  const event=events[0];drawCelebration(event);
+  setText('celebrateEyebrow','Особая дата · '+fd(P(day)));
+  setText('celebrateTitle',event.title);setText('celebrateDesc',event.desc);
+  const extra=$('celebrateExtra');
+  const entries=[...events.slice(1).map(e=>({event:e,date:day})),...related]
+    .sort((a,b)=>a.date.localeCompare(b.date)||b.event.priority-a.event.priority);
+  extra.replaceChildren();
+  for(const item of entries){
+    const row=makeEl('div','ce-related');
+    const when=makeEl('span','ce-when',celebrationDayLabel(item.date,day));
+    const label=makeEl('span','ce-label',item.event.title);
+    if(item.event.secondary)label.appendChild(makeEl('span','ce-secondary',item.event.secondary));
+    row.appendChild(when);row.appendChild(label);extra.appendChild(row);
+  }
+  extra.hidden=!entries.length;
+}
+function showCelebration(events,related,day){
   const d=$('dlgCelebrate');if(d.open)return false;
-  renderCelebration(events);
+  renderCelebration(events,related,day);
   try{d.showModal();lockBg(true);$('celebrateTitle').focus({preventScroll:true});}
   catch(e){if(d.open)d.close();lockBg(!!document.querySelector('dialog[open]'));return false;}
   return true;
@@ -104,9 +136,17 @@ function showCelebration(events){
 function checkCelebration(day){
   const events=celebrationPlan.get(day);
   if(!events||document.hidden||intro||performance.now()<celebrationReadyAt)return;
-  const key=S.start+'|'+S.end+'|'+day;
+  const prefix=S.start+'|'+S.end+'|',key=prefix+day;
   if(celebrationSeen.has(key)||document.querySelector('dialog[open]'))return;
-  if(showCelebration(events)){
+  const group=celebrationGroups.get(day)||[];
+  // Старый формат хранит реальный день показа. Любой уже показанный
+  // день группы блокирует только её повтор, но не независимые особые даты.
+  const groupSeen=group.some(date=>celebrationSeen.has(prefix+date));
+  const today=groupSeen?events.filter(e=>!isRelatedCelebration(e)):events;
+  if(!today.length)return;
+  const related=groupSeen?[]:group.filter(date=>date!==day)
+    .flatMap(date=>celebrationPlan.get(date).filter(isRelatedCelebration).map(event=>({date,event})));
+  if(showCelebration(today,related,day)){
     celebrationSeen.add(key);
     try{localStorage.setItem(CELEBRATION_KEY,JSON.stringify([...celebrationSeen]));}catch(e){}
   }
