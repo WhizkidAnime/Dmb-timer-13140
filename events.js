@@ -1,10 +1,34 @@
 /* ---------- Этапы ---------- */
+// Общий календарь для списка событий и поздравлений. Два независимых ряда:
+// от начала службы вперёд и от даты дембеля назад, без пересчёта по 30 дням.
+// Если в целевом месяце нет исходного числа, берём его последний день.
+function calendarMonthAt(date,offset){
+  const d=new Date(date.getFullYear(),date.getMonth()+offset,1);
+  const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  return new Date(d.getFullYear(),d.getMonth(),Math.min(date.getDate(),last));
+}
+function monthlyMilestones(first,last){
+  const list=[];
+  const months=n=>n+' '+pl(n,'месяц','месяца','месяцев');
+  for(let n=1;;n++){
+    const date=calendarMonthAt(first,n);
+    if(date>last)break;
+    list.push({key:'month:'+n,t:months(n)+' службы',date,kind:'month',
+      desc:'Ровно '+months(n)+' с начала службы.',amount:n,left:false});
+  }
+  for(let n=1;;n++){
+    const date=calendarMonthAt(last,-n);
+    if(date<first)break;
+    const t=n===1?'Календарный месяц до дома':months(n)+' до дома';
+    const desc=n===1?'Последний календарный месяц. Дом уже близко.':n===6?'Полгода до дома. Ещё один важный рубеж.':n===12?'Год до возвращения домой.':'Ещё один месяц позади. Дом становится ближе.';
+    list.push({key:'month:left-'+n,t,date,kind:'month',desc,amount:n,left:true});
+  }
+  return list;
+}
 function milestones(){
-  const T=dayDiff(start,end),L=[];
+  const T=dayDiff(start,end),L=monthlyMilestones(start,end);
   const add=(key,t,date,kind,desc,origin)=>{if(date>=start&&date<=end)L.push({key:kind+':'+key,t,date,kind,desc,origin});};
   const fs=n=>addD(start,n),be=n=>addD(end,-n);
-  for(let m=1;;m++){const d=new Date(start.getFullYear(),start.getMonth()+m,start.getDate());if(d>=end)break;
-    add(m,m+' '+pl(m,'месяц','месяца','месяцев')+' службы',d,'month','Ровно '+m+' '+pl(m,'месяц','месяца','месяцев')+' с начала службы.');}
   add('served100','Сто дней службы',fs(100),'trad','Первая сотня дней позади. По традиции в этот день меняют бляху на ремне.');
   add('axes77','Малые топорики',fs(77),'trad','77 дней службы позади. В некоторых списках их называют «звенящие топорики». Малые даты обычно считают от начала службы, большие — до её конца.','Скорее всего, от вида числа: семёрки похожи на топорики.');
   add('dolls88','Малые матрёшки',fs(88),'trad','88 дней службы позади. Малые матрёшки считают от начала службы, большие — до дома.','Скорее всего, от вида числа: восьмёрки похожи на матрёшек.');

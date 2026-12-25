@@ -25,7 +25,7 @@ function checkedState(raw){
   // В старых копиях v1 закреплений нет. Метки не заменяют сами события.
   if(Array.isArray(raw.pins)){
     const pins=raw.pins.filter(key=>typeof key==='string'&&
-      (key.startsWith('mine:')?ids.has(key.slice(5)):/^(trad:[a-z0-9-]+|month:\d+)$/.test(key)));
+      (key.startsWith('mine:')?ids.has(key.slice(5)):/^(trad:[a-z0-9-]+|month:(?:left-)?\d+)$/.test(key)));
     state.pins=[...new Set(pins)].slice(0,MAX_PINS);
   }
   return state;

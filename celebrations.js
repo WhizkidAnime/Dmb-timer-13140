@@ -8,8 +8,10 @@ try{
 }catch(e){}
 const CE_PALETTES=[['#64748b','rgba(100,116,139,.23)'],['#64748b','rgba(100,116,139,.23)'],['#0d9488','rgba(13,148,136,.23)'],['#0284c7','rgba(2,132,199,.23)'],['#6366f1','rgba(99,102,241,.23)'],['#7c3aed','rgba(124,58,237,.23)'],['#2563eb','rgba(37,99,235,.23)'],['#0891b2','rgba(8,145,178,.23)'],['#059669','rgba(5,150,105,.23)'],['#ca8a04','rgba(202,138,4,.23)'],['#ea580c','rgba(234,88,12,.23)'],['#db2777','rgba(219,39,119,.23)'],['#16a34a','rgba(22,163,74,.23)']];
 const ceEvent=(kind,title,number,desc,palette,priority,extra={})=>({kind,title,number:String(number),desc,palette,priority,...extra});
-function ceMonth(n){
-  return ceEvent('month',n===1?'Календарный месяц до дома':n+' '+pl(n,'месяц','месяца','месяцев')+' до дома',n,n===1?'Последний календарный месяц. Дом уже близко.':n===6?'Полгода до дома. Ещё один важный рубеж.':n===12?'Год до возвращения домой.':'Ещё один месяц позади. Дом становится ближе.',CE_PALETTES[n],80,{amount:n});
+function ceMonth(m){
+  const n=m.amount;
+  // При совпадении сохраняем прежний приоритет поздравления «до дома».
+  return ceEvent('month',m.t,n,m.desc,CE_PALETTES[Math.min(n,12)],m.left?80:79,{amount:n});
 }
 function ceProgress(n){
   const titles={25:'Четверть службы',50:'Экватор',75:'Три четверти службы',90:'90% службы позади'};
@@ -28,13 +30,6 @@ const ceSpace=()=>ceEvent('space','Космос','10','Начался финал
 const ceWeek=()=>ceEvent('week','Последняя неделя','7','Семь дней до дома.',['#0891b2','rgba(8,145,178,.24)'],100);
 const ceFinal=()=>ceEvent('final','С дембелем!','ДМБ','Служба окончена. Ты дома.',['#16a34a','rgba(22,163,74,.24)'],120);
 const ceNewYear=()=>ceEvent('snow','С Новым годом!','01.01','Пусть этот год приблизит возвращение домой.',['#38bdf8','rgba(56,189,248,.23)'],65);
-// Считаем месяцы назад от даты дембеля, а не от даты начала и не по 30 дней.
-// Для 29–31 числа используем последний существующий день целевого месяца.
-function ceMonthsBefore(date,n){
-  const d=new Date(date.getFullYear(),date.getMonth()-n,1);
-  const last=new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
-  return new Date(d.getFullYear(),d.getMonth(),Math.min(date.getDate(),last));
-}
 function buildCelebrations(first,last){
   const plan=new Map(),length=dayDiff(first,last);
   if(!Number.isFinite(length)||length<=0)return plan;
@@ -43,7 +38,7 @@ function buildCelebrations(first,last){
     const k=K(date),list=plan.get(k)||[];
     list.push(event);plan.set(k,list);
   };
-  for(let n=12;n>=1;n--)add(ceMonthsBefore(last,n),ceMonth(n));
+  for(const m of monthlyMilestones(first,last))add(m.date,ceMonth(m));
   for(const n of [25,50,75,90])add(addD(first,Math.round(length*n/100)),ceProgress(n));
   for(const n of [100,200,300])add(addD(first,n),ceRound(n,false));
   for(const n of [300,200,100,50,20])add(addD(last,-n),ceRound(n,true));
