@@ -9,7 +9,7 @@
 
   const flakes=[], spray=[], depth=new Float32Array(121).fill(.38);
   const base=54, random=Math.random;
-  let width,height,w,left,top,frame=0,last=0,midnight,active=false;
+  let width,height,w,left,top,frame=0,lastSky=0,lastBank=0,midnight,active=false;
   let drag=null, swept=false;
 
   function size(ctx,x,y){
@@ -49,7 +49,7 @@
   function deposit(x){
     const index=Math.round((x-14)/(w-28)*(depth.length-1));
     for(let i=Math.max(0,index-5);i<=Math.min(depth.length-1,index+5);i++){
-      depth[i]=Math.min(1,depth[i]+.16*(1+Math.cos((i-index)*Math.PI/6)));
+      depth[i]=Math.min(1,depth[i]+.12*(1+Math.cos((i-index)*Math.PI/6)));
     }
   }
   function drawBank(dt,dark){
@@ -68,7 +68,7 @@
       // Плавные гребни, сходящие на нет у закруглений и кнопки отправки.
       const crest=8+2.6*Math.sin(19*t)+1.4*Math.cos(38*t)+.55*Math.cos(101*t);
       const taper=Math.min(1,t*18,(1-t)*9);
-      depth[i]=Math.min(1,depth[i]+dt*.026);
+      depth[i]=Math.min(1,depth[i]+dt*.0195);
       snow.lineTo(x,base-crest*taper*depth[i]);
     }
     snow.closePath();
@@ -85,12 +85,7 @@
       else dot(snow,p.x,p.y,p.r,Math.min(1,p.life*4));
     }
   }
-  function animate(now){
-    frame=requestAnimationFrame(animate);
-    if(now-last<32)return;
-    const dt=Math.min(.08,(now-last)/1000);
-    last=now;
-    const dark=S.theme==='dark'||(!S.theme&&systemTheme.matches);
+  function drawSky(now,dt,dark){
     air.clearRect(0,0,width,height);
     air.fillStyle=dark?'#def2ff':'#709dc0';
     for(const f of flakes){
@@ -107,7 +102,21 @@
       }else if(f.y>height+3)f.y=-3;
       dot(air,f.x,f.y,f.r,(dark ? .11 : .08)+f.r*(dark ? .26 : .18));
     }
-    drawBank(dt,dark);
+  }
+
+  function animate(now){
+    frame=requestAnimationFrame(animate);
+    // Фон обновляется примерно 30 раз в секунду. При жесте и разлёте
+    // снега рисуем маленький холст шкалы на каждом кадре браузера.
+    const updateSky=now-lastSky>=32;
+    if(!updateSky&&!drag&&!spray.length)return;
+    const dark=S.theme==='dark'||(!S.theme&&systemTheme.matches);
+    if(updateSky){
+      drawSky(now,Math.min(.08,(now-lastSky)/1000),dark);
+      lastSky=now;
+    }
+    drawBank(Math.min(.08,Math.max(0,now-lastBank)/1000),dark);
+    lastBank=now;
   }
 
   function brush(from,to){
@@ -163,7 +172,7 @@
       for(const el of [sky,bar,$('homeEvents'),panel])resize.observe(el);
       panel.addEventListener('scroll',layout,{passive:true});
       layout();
-      last=performance.now();
+      lastSky=lastBank=performance.now();
       frame=requestAnimationFrame(animate);
     }else{
       cancelAnimationFrame(frame);
