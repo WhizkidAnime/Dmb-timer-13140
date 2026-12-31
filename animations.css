@@ -87,3 +87,10 @@
     transition:transform .2s var(--ease),opacity .2s ease,border-color .26s ease-in-out}
   .pressing{transform:scale(.982);opacity:.78;transition-duration:.09s!important}
 }
+
+/* Снег под интерфейсом. Верхняя кромка сугроба тоже реагирует на касание. */
+.snow-sky,.snow-bank{pointer-events:none;display:block}
+.snow-sky{position:fixed;inset:0;width:100%;height:100%}
+.snow-bank{position:absolute;left:0;top:-52px;width:100%;height:96px}
+.capsule.snowy{touch-action:pan-y pinch-zoom}
+.capsule.snowy::before{top:-11px;margin:0;height:51px}

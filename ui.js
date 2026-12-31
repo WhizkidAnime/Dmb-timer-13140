@@ -113,7 +113,7 @@ function interruptSwipe(){
 }
 main.addEventListener('touchstart',e=>{
   if(settling||swipe)resetPanels();
-  if(e.touches.length!==1||e.target.closest('textarea,input,.chips,.seg'))return;
+  if(e.touches.length!==1||e.target.closest('textarea,input,.chips,.seg,.snowy'))return;
   const {clientX:x,clientY:y}=e.touches[0];
   swipe={x,y,from:TABS.indexOf(S.tab),active:false};
 },{passive:true});
